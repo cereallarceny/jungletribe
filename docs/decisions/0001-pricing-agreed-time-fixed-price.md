@@ -1,0 +1,258 @@
+# ADR 0001: Pricing model, "Agreed Time, Fixed Price"
+
+- **Status:** Accepted
+- **Date:** 2026-11-07
+- **Deciders:** Patrick Cason, Bia
+- **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → biweekly batches).
+- **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, marketing copy
+
+---
+
+## 1. Context
+
+Jungle Tribe connects plant owners with plant sitters. The pricing model decides how a sitter sets prices, how an owner books, and what gets charged and paid out. We judged every option against three goals:
+
+1. **Transparency.** Owners and sitters can both see exactly how a price was produced. No hidden math.
+2. **Value.** The price tracks the work a visit really takes.
+3. **Ease of use.** Sitters set prices in under a minute. Owners can schedule specific dates across long trips (for example, weekly for three months) without negotiating each visit.
+
+### Problems with the models we considered
+
+| Model | Why it falls short |
+|---|---|
+| **Fixed visit lengths** (current, Rover-style 30/60 min) | Owners overpay when a visit takes 15 minutes but the shortest tier is 30. Add-ons only apply to some plants. Plants rarely need care more often than weekly, so pet-sitting cadences and lengths don't fit. |
+| **Base fee + per-plant** (Bia's proposal) | Most value-aligned on paper, but sitters struggle to price "one plant" when a fern and a 6 ft fiddle-leaf need very different effort. Owners find choosing plants for pricing too granular. |
+| **Quote-and-response** | Slow, pushes people to negotiate off-platform, and makes it hard to compare sitters. |
+| **Hidden derived estimate** (the app computes time from the plant list) | Not transparent. Neither party can see or check how the number was produced. |
+| **Per-minute billing with refunds** (charge the estimate up front, refund unused minutes after each visit) | Accurate, but it turns every visit into a billing event, pushes sitters to pad time, and confuses owners with partial refunds. It's also unfamiliar from other platforms. |
+
+## 2. Decision
+
+**The owner and sitter agree on a time per visit before the booking is confirmed. Each visit's price is fixed from the sitter's published rate and that agreed time. Time logged during the visit is shown for transparency but never changes the price.**
+
+### 2.1 Sitter rate settings
+
+A sitter sets three values (on 05 Sitters → Services & Rates):
+
+| Field | Meaning | Example |
+|---|---|---|
+| **Base visit fee** | Covers travel and the first **15 minutes** of care. | $15 |
+| **Hourly rate** | Charged per minute for agreed time beyond the included 15 minutes. | $32/hr |
+| **Care hours per day** | Most agreed care time the sitter will take on in one calendar day, in 15-minute steps. | 4 h |
+
+- The 15 included minutes are a platform constant, not a sitter setting. That keeps sitters comparable.
+- **No platform limits on rates.** Sitters can set any price. The only validation is that the base fee and hourly rate are positive amounts and care hours are at least 15 minutes.
+- **Capacity counts agreed minutes only.** Travel is already covered by the base fee, and sitters choose their care hours with travel in mind. The settings screen says so in one line of helper text.
+
+### 2.2 Price formula
+
+```
+extra_minutes = max(0, agreed_minutes − 15)
+visit_price   = base_fee + round_half_up(hourly_rate × extra_minutes / 60)   // in cents
+booking_total = Σ visit_price over all visits
+```
+
+- All money is stored and computed as **integer cents**.
+- Each visit has its own `agreed_minutes`, picked in **15-minute increments**: 15m, 30m, 45m, 1h, 1h 15m, and so on. The minimum is 15 minutes. There's no platform maximum; the sitter's care hours per day is the practical limit.
+- Price is **locked when the owner confirms** the booking (see 2.4). Later changes to the sitter's rate never affect confirmed bookings or responses already sent.
+
+**Worked examples** (base $15, $32/hr):
+
+| Visit | Agreed time | Calculation | Price |
+|---|---|---|---|
+| Full watering, 42 plants | 45 min | $15 + $32 × 30/60 | **$31.00** |
+| Top-up check, 9 plants | 15 min | $15 + $0 | **$15.00** |
+| Repot day | 1h 30m | $15 + $32 × 75/60 | **$55.00** |
+| 8-visit booking: 4 full + 4 top-ups | — | 4 × $31 + 4 × $15 | **$184.00** |
+
+### 2.3 Building a request (owner)
+
+1. **Dates.** The owner picks any set of dates, at any cadence.
+2. **Plants per visit.** For each visit the owner chooses which plants need care. Tools:
+   - Filters: genus/species, collection, location in the home.
+   - Select all, and **Copy to all visits**.
+   - This selection is a **care instruction**, not a price input. It's shared with sitters so they can judge the time.
+3. **Time per visit.** The owner picks a time for each visit from the 15-minute increments, with "apply to all". The app doesn't compute or suggest a time. If the owner's pick is off, the sitter corrects it with a counter (2.4).
+4. **Live price preview.** Each sitter's card shows the price at that sitter's rate for the chosen times.
+5. **Send to up to 5 sitters.** The limit of 5 request slots stays. Requests now **expire after 14 days** (previously 72 hours), or at the start of the first visit date if that's sooner.
+6. **Rebooking** the same sitter pre-fills the previous booking's plants and times. The owner can see how long past visits actually took on those visit reports (2.7).
+
+### 2.4 Responding and confirming (two-step)
+
+1. **Sitter responds** to each request after seeing the dates, selected plants (with photos and care details), and proposed times. The sitter chooses one of:
+   - **Decline**
+   - **Accept** as proposed
+   - **Accept with changes.** The sitter counters the time **per visit**, in the same 15-minute increments, with "apply to all" for the common case. The owner sees each changed visit marked with its old and new time, plus the old and new total. Sitters can only change times, not dates or plants. Date or plant changes go through the request thread as a message, and the owner edits and resends the request.
+2. **The owner confirms exactly one** sitter who opted in. Acceptance is **not** first-come, first-served. The owner can compare acceptances and counters side by side.
+3. When the owner confirms:
+   - The price is locked (rate snapshot + agreed minutes per visit).
+   - The owner is charged the full booking total.
+   - The other open requests are released, and those sitters are notified.
+   - The sitter's capacity is reserved for those dates.
+4. **Capacity is reserved at confirmation**, not when the sitter accepts. If the sitter's capacity filled in the meantime, confirmation fails with a clear message and the owner can choose another sitter. Search and the request flow hide or flag sitters who can't fit the request on one or more dates.
+
+### 2.5 Meet & greet
+
+An optional, free meet & greet lets the sitter see the plants in person before committing.
+
+- **Who can start one:** either party, once the sitter has accepted (with or without changes). It isn't available on declined or expired responses.
+- **Scheduling:** the person who starts it proposes up to 3 time slots in the request thread, and the other person picks one. It must take place before the request expires and before the first visit date. There's no payment, no capacity reservation, and no visit clock. Either party can reschedule once.
+- **Expiry:** unchanged by a meet & greet. The 14-day request window leaves enough room to schedule one.
+- **Re-estimate:** after the meet & greet, the sitter may **re-estimate once**, changing per-visit times exactly as in an "Accept with changes" response. The owner then confirms or walks away. If the sitter doesn't re-estimate, their existing response stands.
+
+### 2.6 Charging and payouts
+
+- **Charge:** the full booking total is charged to the owner's payment method at confirmation.
+- **Service fee:** 20%, deducted from the sitter's side (the sitter keeps 80%, the same split as Rover).
+- **What gets paid:** a visit is payable only once it has **both a start and a finish** (2.7). A visit that was never started, or started but never finished, is not paid.
+- **When it's paid:** payouts run in **batches every two weeks**. Each batch includes every payable visit that was **finished at least 48 hours before the batch runs**, at `visit_price × 0.80` each. Example: a $31.00 visit pays out $24.80. The 48-hour window gives owners time to report a problem; a visit reported to support in that window is held out of the batch until support resolves it.
+- **Cancellations, refunds and no-shows** follow the existing cancellation policy, applied per unperformed visit at its locked price. This ADR leaves that policy unchanged.
+
+### 2.7 The visit clock
+
+- The sitter taps **Start visit** on arrival, which records `started_at`.
+- **Finish is disabled until elapsed time ≥ `agreed_minutes`**, the same rule Rover uses for walks. The button shows the time remaining (for example, "Finish available in 12 min"). The remaining time is also announced to screen readers, not just shown greyed out.
+- **One visit at a time.** A sitter can't start a visit while another visit (on any booking) is still in progress. The Start button explains why and links to the open visit so the sitter can finish it.
+- **Overruns are absorbed by the sitter.** If care takes longer than agreed, the price does not change.
+- **Forgotten timers:** if the sitter forgets to tap Finish, the clock keeps running. That never changes the price, but the visit isn't payable until it's finished, and the sitter can't start their next visit until they finish it. These two rules make the sitter close the visit; there's no auto-close. The sitter also gets one push reminder at the agreed time + 60 minutes: "Still at your visit? Tap Finish when you leave."
+- **Leaving early:** there's no in-app way to end a visit before the agreed time. A sitter who has to leave (emergency, can't get in) contacts support, which can close the visit and decide on payment and refunds case by case.
+- **Time logs are informational.** The owner sees start time, finish time, and elapsed time on the visit report, so both sides can calibrate future bookings.
+- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. Start and finish events sync through the offline queue, and the server re-checks both rules when they sync.
+
+### 2.8 No mid-booking repricing
+
+**Remaining visits are never repriced**, even if logs show visits taking much longer or shorter than agreed. That kind of repricing is complicated, and owners and sitters don't know it from other platforms. Calibration happens **between bookings**: once a relationship exists, both sides know how long the care really takes and book the next time accordingly.
+
+### 2.9 Out of scope
+
+- **Add-ons** (repotting, pest treatment, pruning sessions) will be decided in a separate ADR. Until then, extra work is handled through the agreed time.
+- **Emergencies** found during a visit use the existing flow: the sitter flags an issue and proposes a fix, and the owner approves it. Approved fixes are billed by that flow, not by changing the visit price.
+- **Cancellation policy** and **no-shows** stay under the existing policy (2.6).
+
+## 3. Consequences
+
+### Positive
+
+- **Transparent:** two published numbers plus an agreed time yield one fixed price. Either party can check it.
+- **Value-aligned:** a 15-minute top-up costs less than a 45-minute full watering. Owners no longer pay for unused time.
+- **Easy for sitters:** three fields to fill in, and the sitter sees the plants before committing.
+- **Easy for owners:** time is a simple 15-minute picker, and sitters correct it if needed.
+- **Familiar:** fixed price, upfront charge, a minimum-duration clock, one visit at a time, and paid-only-when-finished all mirror patterns users know from Rover.
+- **Fits long trips:** any set of dates, with per-visit plants and times and copy-to-all.
+
+### Negative and trade-offs
+
+- **Estimation risk sits with the sitter.** Sitters who underestimate absorb the overrun on that booking. Mitigations: plant visibility before accepting, per-visit counters, and the meet & greet re-estimate.
+- **The Finish gate can feel restrictive** on a visit that is genuinely done early. We accept this to protect owners and keep "agreed time" meaningful. Real exceptions go to support.
+- **Slower payouts.** Biweekly batches plus the 48-hour window mean a sitter can wait up to about 16 days for a visit's payout, compared with paying after each visit.
+- **Longer expiry ties up sitters.** With 14-day requests, a sitter's acceptance can sit unconfirmed for up to two weeks. Capacity isn't reserved until confirmation, so it doesn't block their calendar, but it can mean more "Released: owner chose another sitter" outcomes.
+- **No rate limits** means a typo (for example, $320/hr) isn't caught by the app. The live price preview on the settings screen is the safeguard.
+- **Two-step confirmation adds a step** for owners compared with auto-booking on first acceptance. We accept it in exchange for owner choice and comparable offers.
+- **Price can't track reality within a booking.** This is intentional (see 2.8).
+
+## 4. Data model sketch
+
+Suggested shapes, not final schema:
+
+```ts
+SitterRate {
+  sitterId
+  baseFeeCents: int            // > 0, covers travel + first 15 min
+  hourlyRateCents: int         // > 0
+  dailyCapacityMinutes: int    // ≥ 15, multiple of 15; counts agreed minutes only
+  updatedAt
+}
+
+BookingRequest {
+  id, ownerId, sitterIds[≤5], sentAt
+  expiresAt                                 // min(sentAt + 14 days, first visit start)
+  visits: RequestVisit[]
+}
+RequestVisit { date, plantIds[], proposedMinutes }   // ≥ 15, multiple of 15
+
+SitterResponse {
+  requestId, sitterId
+  status: 'pending' | 'declined' | 'accepted' | 'accepted_with_changes' | 'expired' | 'released'
+  counterMinutes?: { [visitDate]: int }    // multiples of 15
+  reestimateUsed: boolean                  // max 1, only after a meet & greet
+  rateSnapshot: SitterRate                 // basis of the shown price
+}
+
+MeetAndGreet {
+  requestId, sitterId, proposedBy: 'owner' | 'sitter'
+  proposedSlots: datetime[≤3]
+  scheduledAt?: datetime                   // < request expiresAt and < first visit date
+  rescheduleUsed: boolean                  // max 1
+  status: 'proposed' | 'scheduled' | 'completed' | 'cancelled'
+}
+
+Booking {
+  id, ownerId, sitterId, confirmedAt
+  rateSnapshot: SitterRate                 // locked at confirmation
+  totalCents: int
+  chargeId
+}
+
+Visit {
+  bookingId, date, plantIds[]
+  agreedMinutes: int
+  priceCents: int                          // locked
+  startedAt?, finishedAt?                  // informational for price; required for payout
+  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
+  payoutCents: int                         // priceCents × 0.80 unless support adjusts
+  payoutStatus: 'not_payable' | 'pending' | 'held' | 'paid' | 'adjusted'
+  payoutBatchId?
+}
+
+PayoutBatch {
+  id, sitterId, runAt                      // every 2 weeks
+  visitIds[]                               // completed, finishedAt ≤ runAt − 48h, not held
+  totalCents: int
+}
+```
+
+**Invariants:**
+
+- `Visit.priceCents` never changes after `Booking.confirmedAt`. Any refund support decides on is a separate refund record against the visit, not an edit to its price.
+- A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The rule is enforced on the client and validated on the server, including for offline syncs.
+- A sitter has at most one visit `in_progress` at any time, across all bookings.
+- A visit is included in a payout batch only if `status = completed`, `finishedAt ≤ runAt − 48h`, and it isn't held.
+- Time fields are never used to calculate a price or payout amount. They only gate *whether* a visit is payable and *which* batch it falls into.
+- Capacity checks sum `agreedMinutes` of confirmed, non-cancelled visits per sitter per calendar day.
+
+## 5. Impacts
+
+### Designs (Figma)
+
+| Page | Change |
+|---|---|
+| 04 Find care | Replace visit-length search with dates + plants per visit + a 15-minute time picker. Add the price preview per sitter. Review Request shows the per-visit breakdown. Requests list: the owner compares acceptances and counters (old vs new time per visit), then confirms one. Expiry copy becomes 14 days. |
+| 05 Sitters | Services & Rates becomes base fee, hourly rate, and care hours/day, with helper text and a live price example (no rate limits). Booking Request: plants, proposed times, and Decline / Accept / Accept with changes (per-visit counter in 15-minute steps + apply to all). |
+| 06 Log Visit | Start/Finish timer, Finish disabled with the remaining-time countdown, a blocked Start state when another visit is in progress, "Contact support" for leaving early, informational time log. |
+| 09 Bookings & Payments | Price breakdown (base + extra time) per visit, charged at confirmation. Payouts move from per-visit to biweekly batches: a payout schedule, the next batch date, and visit states (not payable, pending, held, paid). Payout Detail = visit price − 20% (remove add-on lines). |
+| 11 Notifications & Messages | Request thread shows counters, meet & greet proposals (3 slots), scheduling, and the re-estimate. New notifications: "Sitter countered", "Meet & greet proposed / scheduled", "Sitter re-estimated", "Released: owner chose another sitter", "Still at your visit?", "Payout sent". |
+| 13 Marketing site | Become a Sitter estimator uses base fee, hourly rate, and care hours. FAQ explains agreed time, the Finish rule, meet & greets, biweekly payouts, and no mid-booking repricing. |
+
+### GitHub issues
+
+- **#17** Two-step confirmation replaces auto-withdrawing other requests when one sitter accepts. Requests are released only when the owner confirms. Add per-visit counters and change expiry from 72 hours to 14 days.
+- **#16, #18, #8** Booking and request flows, rate settings, capacity (agreed minutes only), and the 15-minute time picker. Update them to the new fields and formula.
+- **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps, with a server re-check on sync.
+- **#27** Marketing site: update the estimator inputs and the FAQ copy.
+- **Payouts issue(s):** change from per-visit payouts to biweekly batches with the 48-hour window and support holds.
+- **New issue needed:** meet & greet scheduling and the one-time re-estimate (2.5).
+
+## 6. Resolved questions
+
+Kept as a record of what was decided and why. Each answer is reflected in the sections above.
+
+| Question | Decision | Section |
+|---|---|---|
+| How does a sitter end a visit early for a real reason? | No in-app early exit. The sitter contacts support, which handles it case by case. | 2.7 |
+| What happens to forgotten timers? | No auto-close. A visit is only payable once finished, and a sitter can't start another visit until they finish the open one. One reminder at agreed time + 60 min. | 2.6, 2.7 |
+| When are sitters paid? | Biweekly batches including every visit finished at least 48 hours before the run. | 2.6 |
+| Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
+| Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
+| How do meet & greets work with expiry? | Request expiry becomes 14 days (from 72 hours), so a meet & greet fits inside it without any extension. Either side proposes up to 3 slots. One reschedule and one re-estimate. | 2.3, 2.5 |
+| Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
+| Should rates have bounds? | No platform limits. Only basic validation (positive amounts). | 2.1 |
