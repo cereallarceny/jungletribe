@@ -11,12 +11,12 @@ Status: Preliminary research framework and modeled scenarios, NOT independently 
 The free collection is a low-friction acquisition and trust layer; sitter collections serve as visible evidence of engagement. Specialist care, photo reporting, and targeted local liquidity may beat generic house-sitting services. This remains a hypothesis.
 
 ## Unit economics: illustrative, not forecast
-Assume average booking gross value $150 and 15% commission collected from sitter: platform gross revenue $22.50 per booking, before payment fees, support, verification, insurance integration, fraud, refunds, acquisition and taxes.
-- $1m annual platform gross revenue: ~44,445 bookings/year (~122/day).
-- $10m annual platform gross revenue: ~444,445 bookings/year (~1,218/day).
-- $50m annual platform gross revenue: ~2,222,223 bookings/year (~6,088/day).
-- If a customer books twice yearly at $150, annual gross revenue per customer is $45 before costs.
-- If a customer books monthly, annual gross revenue per customer is $270 before costs.
+Assume average booking gross value $150 and the decided 20% service fee collected from the sitter: platform gross revenue $30.00 per booking, before payment fees, support, verification, insurance integration, fraud, refunds, acquisition and taxes.
+- $1m annual platform gross revenue: ~33,334 bookings/year (~91/day).
+- $10m annual platform gross revenue: ~333,334 bookings/year (~913/day).
+- $50m annual platform gross revenue: ~1,666,667 bookings/year (~4,566/day).
+- If a customer books twice yearly at $150, annual gross revenue per customer is $60 before costs.
+- If a customer books monthly, annual gross revenue per customer is $360 before costs.
 - The key venture challenge is frequency and marketplace density, not merely plant ownership prevalence.
 
 ## Model to build with validated inputs
