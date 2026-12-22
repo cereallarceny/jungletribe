@@ -204,6 +204,8 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 Until development starts, agreed rules outside pricing are recorded here.
 
 - **First collection in onboarding (2026-12-22):** the first collection is optional. Onboarding step 3 keeps "Create collection" and adds "Skip for now". A user who skips goes to the "no collections" empty state. A user can book care with no plants in the catalog.
+- **Public note on a plant (2026-12-22):** each plant has two separate text fields. "Notes" is private: the owner, invited people and sitters with access can read it. "Public note" is optional and is the only plant text shown on a public plant page. Private notes, care details and sitter updates never appear on public pages. There's no switch that makes the private notes public.
+- **Empty plant details (2026-11-06):** all care details are optional. A detail the owner leaves blank isn't shown on the plant page or on any other view.
 
 ## 3. Consequences
 
@@ -386,3 +388,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
 | Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
 | Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
+| Where does the text on a public plant page come from? | A separate, optional "Public note" field. Private notes are never public. (Added 2026-12-22.) | 2.11 |
