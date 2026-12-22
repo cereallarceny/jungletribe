@@ -6,6 +6,7 @@
   - Custom visit times round to the nearest 15 minutes; Start visit unlocks 15 minutes before the scheduled start (2.2, 2.7).
   - Sitters are paid once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (2.6).
   - Collection access at request time, previously ADR 0002, is merged in (2.9). ADR 0002 is retired.
+  - Sitter updates are visible to the owner and to sitters with request or booking access, not to invited people (2.9).
 - **Deciders:** Patrick Cason, Bia
 - **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → 48 hours after the booking ends, or weekly for long bookings), and collection access (from 3 days before the first visit → from the moment the request is sent).
 - **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, collection privacy, Manage Access, notifications, marketing copy
@@ -173,6 +174,7 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 
 - **Scope:** all of the owner's private collections, account-wide, view-only. That's the same scope a booked sitter had before; only the start time moves earlier. Public collections are visible to everyone anyway.
 - **What a requested sitter can see:** plants, photos, photo timeline, care details (watering needs, light, soil, pot size, pet safety, temperature and humidity, fertilizing, pruning, notes) and earlier sitter updates.
+- **Who can see sitter updates:** the owner, and sitters who have request or booking access. People the owner invites by email can't see sitter updates. Sitter updates never appear on public pages. Copy says "Only you and sitters you request or book can see sitter updates."
 - **What waits for confirmation:** the street address, entry and access notes, and household notes. These unlock only once the owner confirms the sitter, as before.
 - **What a requested sitter can't do:** post sitter updates, add photos to the timeline, or flag issues. Those need a confirmed booking with a started visit.
 - **Several requested sitters at once:** up to 5 sitters (the request-slot limit) can see the collections at the same time. Each one's access follows their own request.
@@ -375,3 +377,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Can owners or sitters set a custom visit time? | Yes. Custom minutes round to the nearest 15 (minimum 15) before saving. The clock still tracks to the second. (Added 2026-12-22.) | 2.2 |
 | When can a sitter start a visit? | From 15 minutes before the scheduled start. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Added 2026-12-22.) | 2.7 |
 | When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
+| Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
