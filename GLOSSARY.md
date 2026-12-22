@@ -7,9 +7,9 @@ Jungle Tribe connects people who collect plants with sitters who provide in-home
 **Collector**:
 A person who documents plants in one or more collections, whether or not they book care.
 
-**Customer**:
-A person who requests or books plant care from a sitter. A customer does not need to document a plant collection to book care.
-_Avoid_: Buyer, client
+**Owner**:
+A person who requests or books plant care from a sitter for the plants in their home. An owner does not need to document a plant collection to book care.
+_Avoid_: Customer, buyer, client
 
 **Sitter**:
 An individual who offers in-home plant care through Jungle Tribe. Active sitters have verified identity and a public documented plant collection; identity verification does not certify plant-care expertise.
@@ -27,7 +27,7 @@ An arrangement for one selected sitter to provide care over one or more visits, 
 _Avoid_: Order, reservation, trip
 
 **Request**:
-A customer's ask to one sitter for care on a set of visits, before the customer confirms. A request becomes a booking only when the customer confirms that sitter. The app says "request" before confirmation and "booking" after.
+An owner's ask to one sitter for care on a set of visits, before the owner confirms. A request becomes a booking only when the owner confirms that sitter. The app says "request" before confirmation and "booking" after.
 _Avoid_: Reservation, trip, order
 
 **Visit**:
