@@ -113,7 +113,7 @@ booking_total = Σ visit_price over all visits
 - **Charge:** the full booking total is charged to the owner's payment method at confirmation.
 - **Service fee:** 20%, deducted from the sitter's side (the sitter keeps 80%, the same split as Rover).
 - **What gets paid:** a visit is payable only once it has **both a start and a finish** (2.7). A visit that was never started, or started but never finished, is not paid.
-- **How much:** each payable visit pays `visit_price × 0.80`. Example: a $31.00 visit pays out $24.80.
+- **How much:** each payable visit pays `visit_price × 0.80`. Example: a $31.00 visit pays out $24.80. The sitter's share is rounded to the nearest cent for each visit, and the service fee is the remainder (`fee = visit_price − payout`). Example: a $15.33 visit pays out $12.26, and the fee is $3.07.
 - **When it's paid:** it depends on the booking's length, counted in calendar days from the first scheduled visit date to the last, both included. The length is set at confirmation and later cancellations of single visits don't change it.
 
 | Booking length | Payout |
@@ -283,7 +283,7 @@ Visit {
   priceCents: int                          // locked
   startedAt?, finishedAt?                  // second precision; informational for price; required for payout
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
-  payoutCents: int                         // priceCents × 0.80 unless support adjusts
+  payoutCents: int                         // round(priceCents × 0.80) to the nearest cent, per visit; fee = priceCents − payoutCents; unless support adjusts
   payoutStatus: 'not_payable' | 'pending' | 'held' | 'paid' | 'adjusted'
   payoutId?
 }
@@ -371,6 +371,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | When are sitters paid? | Once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (Monday–Sunday), 48 hours after Sunday ends, with a final payout 48 hours after the booking ends. (Changed 2026-12-22.) | 2.6 |
 | What if a visit is unfinished or reported when the payout is due? | Only that visit waits. The rest is paid on time. (Added 2026-12-22.) | 2.6 |
 | How is the sitter's share of a late cancellation paid? | Minus the 20% fee, 48 hours after the cancellation. (Added 2026-12-22.) | 2.6 |
+| How is the sitter's 80% rounded? | To the nearest cent for each visit. The fee is the remainder. (Added 2026-12-22.) | 2.6 |
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
