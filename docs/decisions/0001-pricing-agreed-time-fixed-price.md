@@ -8,10 +8,11 @@
   - Sitters are paid once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (2.6).
   - Collection access at request time, previously ADR 0002, is merged in (2.9). ADR 0002 is retired.
   - Sitter updates are visible to the owner and to sitters with request or booking access, not to invited people (2.9).
+  - The app has no meet & greet feature and no re-estimate. Owners and sitters arrange any meeting themselves in messages (2.5).
   - Decisions outside pricing are recorded in 2.11. First: the first collection is optional in onboarding.
 - **Deciders:** Patrick Cason, Bia
 - **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → 48 hours after the booking ends, or weekly for long bookings), and collection access (from 3 days before the first visit → from the moment the request is sent).
-- **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, collection privacy, Manage Access, notifications, marketing copy
+- **Affects:** Sitter rates, booking requests, visit logging, payments, payouts, collection privacy, Manage Access, notifications, marketing copy
 - **Scope:** until development officially starts, this is the single record of the app's agreed final state. New decisions amend this document; separate ADRs begin with development.
 
 ---
@@ -101,14 +102,11 @@ booking_total = Σ visit_price over all visits
    - The sitter's capacity is reserved for those dates.
 4. **Capacity is reserved at confirmation**, not when the sitter accepts. If the sitter's capacity filled in the meantime, confirmation fails with a clear message and the owner can choose another sitter. Search and the request flow hide or flag sitters who can't fit the request on one or more dates.
 
-### 2.5 Meet & greet
+### 2.5 Meeting before the booking, and changes to a response
 
-An optional, free meet & greet lets the sitter see the plants in person before committing.
-
-- **Who can start one:** either party, once the sitter has accepted (with or without changes). It isn't available on declined or expired responses.
-- **Scheduling:** the person who starts it proposes up to 3 time slots in the request thread, and the other person picks one. It must take place before the request expires and before the first visit date. There's no payment, no capacity reservation, and no visit clock. Either party can reschedule once.
-- **Expiry:** unchanged by a meet & greet. The 14-day request window leaves enough room to schedule one.
-- **Re-estimate:** after the meet & greet, the sitter may **re-estimate once**, changing per-visit times exactly as in an "Accept with changes" response. The owner then confirms or walks away. If the sitter doesn't re-estimate, their existing response stands.
+- **No meet & greet feature.** The app doesn't schedule, track or know about meetings between an owner and a sitter. If they want to meet before the booking, they arrange it themselves in messages. There are no rules for it.
+- **No re-estimate.** A sitter responds to a request once (Decline, Accept or Accept with changes) and can't change that response. If the times need to change after the sitter has responded, the sitter tells the owner in messages, and the owner edits and resends the request. The sitter then responds to the new request.
+- Messages open when the request is sent, so both sides can work this out before the owner confirms.
 
 ### 2.6 Charging and payouts
 
@@ -228,7 +226,7 @@ Until development starts, agreed rules outside pricing are recorded here.
 
 ### Negative and trade-offs
 
-- **Estimation risk sits with the sitter.** Sitters who underestimate absorb the overrun on that booking. Mitigations: plant visibility before accepting, per-visit counters, and the meet & greet re-estimate.
+- **Estimation risk sits with the sitter.** Sitters who underestimate absorb the overrun on that booking. Mitigations: plant visibility before accepting, per-visit counters, and the owner's option to edit and resend the request.
 - **The Finish gate can feel restrictive** on a visit that is genuinely done early. We accept this to protect owners and keep "agreed time" meaningful. Real exceptions go to support.
 - **Payouts wait for the booking to end.** On a 14-day booking, the first visit is paid about 16 days after it happens.
 - **A step at 14 days.** A 15-day booking gets its first payout after its first week ends, sooner than a 14-day booking gets its only one. We accept this to keep one payout for most bookings.
@@ -265,16 +263,7 @@ SitterResponse {
   requestId, sitterId
   status: 'pending' | 'declined' | 'accepted' | 'accepted_with_changes' | 'expired' | 'released'
   counterMinutes?: { [visitDate]: int }    // multiples of 15
-  reestimateUsed: boolean                  // max 1, only after a meet & greet
   rateSnapshot: SitterRate                 // basis of the shown price
-}
-
-MeetAndGreet {
-  requestId, sitterId, proposedBy: 'owner' | 'sitter'
-  proposedSlots: datetime[≤3]
-  scheduledAt?: datetime                   // < request expiresAt and < first visit date
-  rescheduleUsed: boolean                  // max 1
-  status: 'proposed' | 'scheduled' | 'completed' | 'cancelled'
 }
 
 Booking {
@@ -350,8 +339,8 @@ CollectionAccessGrant {
 | 07 Onboarding | First Collection Private description. |
 | 08 Account | Home & Access copy (address and notes only after confirmation). Payout Methods: new payout schedule copy. |
 | 09 Bookings & Payments | Price breakdown (base + extra time) per visit, charged at confirmation. Earnings and Payout Detail are grouped by booking: one payout 48 hours after the booking ends, or a weekly schedule for bookings longer than 14 days, with the next payout date and visit states (not payable, pending, held, paid). Payout Detail = visit price − 20% (remove add-on lines). Status steps: access starts at request, not 3 days before. |
-| 11 Notifications & Messages | Request thread shows counters, meet & greet proposals (3 slots), scheduling, and the re-estimate. New notifications: "Sitter countered", "Meet & greet proposed / scheduled", "Sitter re-estimated", "Released: owner chose another sitter", "Still at your visit?", "Payout sent". "Marcus can now see your private collections" fires when the request is sent. |
-| 13 Marketing site | Become a Sitter estimator uses base fee, hourly rate, and care hours. FAQ explains agreed time, the Finish rule, meet & greets, payouts 48 hours after the booking ends (weekly for long bookings), and no mid-booking repricing. FAQ "What can a sitter see?" answer. |
+| 11 Notifications & Messages | Request thread shows counters. New notifications: "Sitter countered", "Released: owner chose another sitter", "Still at your visit?", "Payout sent". "Marcus can now see your private collections" fires when the request is sent. |
+| 13 Marketing site | Become a Sitter estimator uses base fee, hourly rate, and care hours. FAQ explains agreed time, the Finish rule, payouts 48 hours after the booking ends (weekly for long bookings), and no mid-booking repricing. FAQ "What can a sitter see?" answer. |
 
 ### GitHub issues
 
@@ -360,7 +349,7 @@ CollectionAccessGrant {
 - **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps, with a server re-check on sync.
 - **#27** Marketing site: update the estimator inputs and the FAQ copy.
 - **Payouts issue(s):** one payout 48 hours after the booking ends, weekly payouts for bookings longer than 14 days, late-visit and cancellation payouts, and support holds on single visits.
-- **New issue needed:** meet & greet scheduling and the one-time re-estimate (2.5).
+- **#57** Closed as not planned: the app has no meet & greet feature and no re-estimate (2.5).
 
 For collection access (2.9):
 
@@ -384,7 +373,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | How is the sitter's share of a late cancellation paid? | Minus the 20% fee, 48 hours after the cancellation. (Added 2026-12-22.) | 2.6 |
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
-| How do meet & greets work with expiry? | Request expiry becomes 14 days (from 72 hours), so a meet & greet fits inside it without any extension. Either side proposes up to 3 slots. One reschedule and one re-estimate. | 2.3, 2.5 |
+| Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
 | Should rates have bounds? | No platform limits. Only basic validation (positive amounts). | 2.1 |
 | Can owners or sitters set a custom visit time? | Yes. Custom minutes round to the nearest 15 (minimum 15) before saving. The clock still tracks to the second. (Added 2026-12-22.) | 2.2 |
