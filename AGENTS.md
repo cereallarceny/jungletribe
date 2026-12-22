@@ -12,7 +12,7 @@ See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Use a single-context layout: root `GLOSSARY.md` and `docs/adr/`.
+Use a single-context layout: root `GLOSSARY.md` and `docs/decisions/`.
 See `docs/agents/domain.md`.
 
 ## Design standards
