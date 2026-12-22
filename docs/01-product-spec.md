@@ -33,13 +33,13 @@ A nationwide, two-sided marketplace for in-home plant care, paired with a comple
 
 ## Availability and bookings
 - Sitter defines recurring availability, blackout dates, lead time, visit capacity, time zone and morning/afternoon/evening windows.
-- Customer specifies requested dates, the plants that need care on each visit, an agreed time per visit in 15-minute increments (custom minutes round to the nearest 15; minimum 15), and accepted time windows (including anytime). Add-ons such as repotting or pest treatment are pending a separate decision; until then extra work is handled through the agreed time. See [ADR 0001](decisions/0001-pricing-agreed-time-fixed-price.md).
+- Customer specifies requested dates, the plants that need care on each visit, an agreed time per visit in 15-minute increments (custom minutes round to the nearest 15; minimum 15), and suggested time windows (including anytime). Windows are suggestions, not commitments; the owner and sitter agree on the exact timing in messages. Add-ons such as repotting or pest treatment are pending a separate decision; until then extra work is handled through the agreed time. See [ADR 0001](decisions/0001-pricing-agreed-time-fixed-price.md).
 - Sitter publishes a base visit fee (covers travel and the first 15 minutes), an hourly rate for agreed time beyond 15 minutes, and care hours per day. Each visit's price is fixed from these rates and the agreed time and locked when the customer confirms; time logged during a visit never changes the price.
 - One booking may contain multiple visits, with a single checkout. Exact arrival times can be negotiated in messages.
 - Booking requests go to up to 5 selected sitters. Each sitter can decline, accept, or accept with per-visit time changes; the customer then confirms exactly one, and the other requests are released. No instant booking in MVP.
 - Customer can have up to 5 open request slots; no paid messaging tier. Declined, expired, withdrawn or released requests free slots. Requests expire after 14 days, or at the start of the first visit if that's sooner.
 - Messaging opens after request is sent, for access instructions and optional meet-and-greet arrangements. No separate lockbox module.
-- Visits use a Start/Finish clock that records time to the second. Start visit unlocks 15 minutes before the scheduled start; Finish unlocks once the agreed time has elapsed; a sitter can have only one visit in progress. On the sitter dashboard, Start visit opens the visit and starts the clock, while tapping the visit card only opens it.
+- Visits use a Start/Finish clock that records time to the second. A visit can be started at any time on its day, and there is no exact start time; Finish unlocks once the agreed time has elapsed; a sitter can have only one visit in progress. On the sitter dashboard, Start visit opens the visit and starts the clock, while tapping the visit card only opens it.
 - After each visit prompt sitter for optional photo and notes; completion state tracked separately.
 
 ## Payments, cancellation and reviews
