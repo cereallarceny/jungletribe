@@ -207,6 +207,7 @@ Until development starts, agreed rules outside pricing are recorded here.
 - **Photos on public pages (2026-12-22):** a public plant page shows only the photos the owner added, each with its date. Photos a sitter added during a visit are never public, and no other text from a timeline entry is shown. An owner who wants to show a sitter's photo adds it again as their own.
 - **Search engines (2026-12-22):** every public collection and public plant page can be indexed by search engines. There's no setting to turn this off; making the collection private is the only way to take it out. This includes sitter collections, which are public while the sitter is active. Copy for the Public option says "Anyone, including search engines". Reason: public collections bring new people to Jungle Tribe. Risk accepted: an owner who shares a link with a few people is also in search results, so the copy has to say so before they choose Public.
 - **Account deletion (2026-12-22):** when a user deletes their account, the account closes immediately and the user has **30 days** to restore it by signing in again. After 30 days, collections, plants and photos are deleted. Receipts and payout records are kept as long as the law requires. Deletion is blocked while the user has active bookings. Copy never says "can't be undone" for the first 30 days.
+- **Reviews (2026-12-22):** a review has star ratings in three areas, tags, a public text and an optional private note. Reviews have no photos.
 - **Empty plant details (2026-11-06):** all care details are optional. A detail the owner leaves blank isn't shown on the plant page or on any other view.
 
 ## 3. Consequences
@@ -386,3 +387,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Which photos show on a public plant page? | Only photos the owner added. Sitter photos are never public. (Added 2026-12-22.) | 2.11 |
 | Can search engines index public collections? | Yes, always. No off switch; private is the only way out. (Added 2026-12-22.) | 2.11 |
 | Can a deleted account be restored? | Yes, for 30 days, by signing in again. Then the data is deleted. (Added 2026-12-22.) | 2.11 |
+| Can a review contain photos? | No. (Added 2026-12-22.) | 2.11 |
