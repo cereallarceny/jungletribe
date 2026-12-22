@@ -23,7 +23,7 @@ packages/
 
 ## Engineering concerns to resolve before implementation
 - Next.js API runtime and background jobs/webhooks; idempotent Stripe events and multi-visit payouts.
-- Authentication, session management, admin RBAC and sitter/customer role combinations.
+- Authentication, session management, admin RBAC and sitter/owner role combinations.
 - Storage and privacy: addresses, verification artifacts, photos, consent, signed URLs, EXIF stripping, retention and deletion.
 - Spatial matching and public distance obfuscation; timezone and daylight-saving behavior.
 - SEO and deep-link strategy across React Native Web and Next.js public routes.
