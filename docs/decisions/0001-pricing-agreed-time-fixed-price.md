@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-11-07
 - **Amended:** 2026-12-22
-  - Custom visit times round to the nearest 15 minutes; Start visit unlocks 15 minutes before the scheduled start (2.2, 2.7).
+  - Custom visit times round to the nearest 15 minutes (2.2).
+  - A visit has a date and suggested time windows, not an exact start time. The sitter can start it at any time on the visit's day. This replaces the earlier rule "Start unlocks 15 minutes before the scheduled start" (2.3, 2.7).
   - Sitters are paid once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (2.6).
   - Collection access at request time, previously ADR 0002, is merged in (2.9). ADR 0002 is retired.
   - Sitter updates are visible to the owner and to sitters with request or booking access, not to invited people (2.9).
@@ -76,7 +77,7 @@ booking_total = Σ visit_price over all visits
 
 ### 2.3 Building a request (owner)
 
-1. **Dates.** The owner picks any set of dates, at any cadence.
+1. **Dates.** The owner picks any set of dates, at any cadence. The owner can also mark the time windows that suit them (morning, afternoon, evening). Windows are suggestions, not commitments: the owner and sitter agree on the exact arrival time in messages, and the app doesn't store it.
 2. **Plants per visit.** For each visit the owner chooses which plants need care. Tools:
    - Filters: genus/species, collection, location in the home.
    - Select all, and **Copy to all visits**.
@@ -143,7 +144,7 @@ This follows Rover: one payout 48 hours after a booking with fixed dates, and we
 ### 2.7 The visit clock
 
 - The sitter taps **Start visit** on arrival, which records `started_at`. On the sitter dashboard, **Start visit** both opens the visit page and starts the clock in one tap; tapping the visit card itself only opens the visit page without starting it.
-- **Earliest start:** Start visit unlocks **15 minutes before the visit's scheduled start time**. Before that the button is disabled and says when it unlocks (for example, "Start unlocks at 9:45"). There's no latest start; a late start is visible in the time log.
+- **When a visit can start:** at any time on the visit's day (midnight to midnight in the time zone of the owner's home). There's no scheduled start time and no early-start limit. Before the visit's day the button is disabled and says when it opens (for example, "Start opens Tue, Nov 3"). The start and finish times are visible in the time log.
 - The clock measures elapsed time **to the second**. The Finish gate compares that against `agreed_minutes` × 60 seconds.
 - **Finish is disabled until elapsed time ≥ `agreed_minutes`**, the same rule Rover uses for walks. The button shows the time remaining (for example, "Finish available in 12 min"). The remaining time is also announced to screen readers, not just shown greyed out.
 - **One visit at a time.** A sitter can't start a visit while another visit (on any booking) is still in progress. The Start button explains why and links to the open visit so the sitter can finish it.
@@ -151,7 +152,7 @@ This follows Rover: one payout 48 hours after a booking with fixed dates, and we
 - **Forgotten timers:** if the sitter forgets to tap Finish, the clock keeps running. That never changes the price, but the visit isn't payable until it's finished, and the sitter can't start their next visit until they finish it. These two rules make the sitter close the visit; there's no auto-close. The sitter also gets one push reminder at the agreed time + 60 minutes: "Still at your visit? Tap Finish when you leave."
 - **Leaving early:** there's no in-app way to end a visit before the agreed time. A sitter who has to leave (emergency, can't get in) contacts support, which can close the visit and decide on payment and refunds case by case.
 - **Time logs are informational.** The owner sees start time, finish time, and elapsed time on the visit report, so both sides can calibrate future bookings.
-- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. The earliest-start rule is enforced the same way. Start and finish events sync through the offline queue, and the server re-checks all three rules when they sync.
+- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. The visit-day rule is enforced the same way. Start and finish events sync through the offline queue, and the server re-checks all three rules when they sync.
 
 ### 2.8 No mid-booking repricing
 
@@ -255,7 +256,7 @@ SitterRate {
 
 BookingRequest {
   id, ownerId, sitterIds[≤5], sentAt
-  expiresAt                                 // min(sentAt + 14 days, first visit start)
+  expiresAt                                 // min(sentAt + 14 days, start of the first visit's day in the owner's home time zone)
   visits: RequestVisit[]
 }
 RequestVisit { date, plantIds[], proposedMinutes }   // ≥ 15, multiple of 15
@@ -288,7 +289,7 @@ Booking {
 
 Visit {
   bookingId, date, plantIds[]
-  scheduledStartAt: datetime              // Start unlocks at scheduledStartAt − 15 min
+  suggestedWindows: ('morning' | 'afternoon' | 'evening')[]   // from the request; informational only. No exact start time is stored
   agreedMinutes: int                       // multiple of 15; custom input rounded to nearest 15
   priceCents: int                          // locked
   startedAt?, finishedAt?                  // second precision; informational for price; required for payout
@@ -322,7 +323,7 @@ CollectionAccessGrant {
 - `Visit.priceCents` never changes after `Booking.confirmedAt`. Any refund support decides on is a separate refund record against the visit, not an edit to its price.
 - A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The rule is enforced on the client and validated on the server, including for offline syncs.
 - A sitter has at most one visit `in_progress` at any time, across all bookings.
-- `startedAt ≥ scheduledStartAt − 15 min`, enforced on the client and validated on the server, including for offline syncs.
+- `startedAt` falls on the visit's `date` in the time zone of the owner's home, enforced on the client and validated on the server, including for offline syncs.
 - `agreedMinutes` and `proposedMinutes` are always multiples of 15; rounding happens before they're saved.
 - A visit is included in a payout only if `status = completed`, `finishedAt ≤ runAt − 48h`, it isn't held, and it isn't in another payout.
 - A `single` booking has one `final` payout. A `weekly` booking has at most one `weekly` payout for each Monday–Sunday week, plus one `final` payout. If the booking is cancelled, a `cancellation` payout replaces the `final` one. Visits finished after the last payout was due get a `late_visit` payout.
@@ -387,7 +388,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
 | Should rates have bounds? | No platform limits. Only basic validation (positive amounts). | 2.1 |
 | Can owners or sitters set a custom visit time? | Yes. Custom minutes round to the nearest 15 (minimum 15) before saving. The clock still tracks to the second. (Added 2026-12-22.) | 2.2 |
-| When can a sitter start a visit? | From 15 minutes before the scheduled start. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Added 2026-12-22.) | 2.7 |
+| When can a sitter start a visit? | At any time on the visit's day. There's no exact start time; windows are suggestions and timing is agreed in messages. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Changed 2026-12-22.) | 2.7 |
 | When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
 | Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
 | Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
