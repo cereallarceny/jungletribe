@@ -11,6 +11,9 @@ A nationwide, two-sided marketplace for in-home plant care, paired with a comple
 ## Collections
 - Unlimited free collections and plants, private by default for ordinary users.
 - Multiple collections (e.g. greenhouse, living room), photos, acquired date, notes, genus/species, optional watering interval/instructions, and longitudinal photo timeline.
+- Each plant has a current pot size (inches). Every photo-timeline entry records the pot size at that time. A sitter can update pot size while logging a visit (for example after repotting), and the owner is notified.
+- Deleting a collection: the owner moves each plant (individually or in bulk, with filters) to another collection or a new one. Plants that aren't reassigned go to an Unsorted collection. Plants are only deleted if the owner chooses to delete the collection and everything in it.
+- Private collections are visible to the owner, people they invite, and sitters they request or book. A requested sitter gets view-only access to all of the owner's private collections as soon as the request is sent, so they can inspect the plants before deciding. Access ends when the request is declined, expires, is withdrawn or is released; for the confirmed sitter it lasts until the booking ends or is cancelled. Requested sitters can't post updates. See [ADR 0002](decisions/0002-collection-access-at-request.md).
 - AI-assisted plant identification from images with suggested genus/species, confidence/uncertainty, manual override; batch photo intake and review.
 - Public collections share via web URL; mobile universal/app links open installed app, otherwise web with optional install prompt.
 - Sitter collections must be public while offering sitting services. Privacy transition must be explicitly confirmed before sitter activation.
@@ -25,21 +28,22 @@ A nationwide, two-sided marketplace for in-home plant care, paired with a comple
 
 ## Location and discovery
 - Both parties enter an address, kept private and used for location matching. Sitter sets service radius and available windows.
-- Customer service address is disclosed to selected sitter only after booking confirmation; sitter residential address is never shown to customer. Protect precise location in search responses and logs; use approximate public distance.
+- Customer service address (and entry and household notes) is disclosed to selected sitter only after booking confirmation; sitter residential address is never shown to customer. Protect precise location in search responses and logs; use approximate public distance.
 - Browse and filter sitters by geography, availability, services, specialties, price, reviews, and verification status. No bidding or automatic matching. Sponsored placement deferred.
 
 ## Availability and bookings
 - Sitter defines recurring availability, blackout dates, lead time, visit capacity, time zone and morning/afternoon/evening windows.
-- Customer specifies requested dates, per-visit duration (e.g. 30/60/120/240 minutes), accepted time windows (including anytime), and requested services: routine watering/care, maintenance, repotting, pest treatment, etc.
-- Sitter publishes duration-based per-visit base rates and optional service add-ons; only offers services they support.
+- Customer specifies requested dates, the plants that need care on each visit, an agreed time per visit in 15-minute increments (custom minutes round to the nearest 15; minimum 15), and accepted time windows (including anytime). Add-ons such as repotting or pest treatment are pending a separate decision; until then extra work is handled through the agreed time. See [ADR 0001](decisions/0001-pricing-agreed-time-fixed-price.md).
+- Sitter publishes a base visit fee (covers travel and the first 15 minutes), an hourly rate for agreed time beyond 15 minutes, and care hours per day. Each visit's price is fixed from these rates and the agreed time and locked when the customer confirms; time logged during a visit never changes the price.
 - One booking may contain multiple visits, with a single checkout. Exact arrival times can be negotiated in messages.
-- Booking request addressed to a selected sitter; sitter can accept, decline or propose structured modifications. No instant booking in MVP.
-- Customer can maintain up to three active booking-request conversations; no paid messaging tier. Rejected/expired requests free slots. Clarify expiry rules during technical planning.
+- Booking requests go to up to 5 selected sitters. Each sitter can decline, accept, or accept with per-visit time changes; the customer then confirms exactly one, and the other requests are released. No instant booking in MVP.
+- Customer can have up to 5 open request slots; no paid messaging tier. Declined, expired, withdrawn or released requests free slots. Requests expire after 14 days, or at the start of the first visit if that's sooner.
 - Messaging opens after request is sent, for access instructions and optional meet-and-greet arrangements. No separate lockbox module.
+- Visits use a Start/Finish clock that records time to the second. Start visit unlocks 15 minutes before the scheduled start; Finish unlocks once the agreed time has elapsed; a sitter can have only one visit in progress. On the sitter dashboard, Start visit opens the visit and starts the clock, while tapping the visit card only opens it.
 - After each visit prompt sitter for optional photo and notes; completion state tracked separately.
 
 ## Payments, cancellation and reviews
-- Stripe Connect intended for marketplace charges and sitter payouts. Charge at acceptance for the whole booking; arrange payout after completed visits, subject to actual Stripe capabilities, payout timing, refunds, and regulatory review. Never promise escrow or unrestricted fund holding.
+- Stripe Connect intended for marketplace charges and sitter payouts. Charge the whole booking when the customer confirms a sitter. A visit is payable once it has been started and finished; payouts run in batches every two weeks for visits finished at least 48 hours before the batch, at the visit price less the 20% service fee. All of this is subject to actual Stripe capabilities, payout timing, refunds, and regulatory review. Never promise escrow or unrestricted fund holding.
 - Sitter selects flexible/moderate/strict cancellation policy; moderate default. Precise refund windows, partial booking refunds and payout reconciliation require policy design.
 - Full refund when sitter cancels or qualifying failure is confirmed, subject to dispute rules and payment feasibility.
 - Airbnb-inspired blind, two-way review process: 14 days after booking completion, one review per party per booking; reveal after both submit or period ends. Five-star + written feedback, photos; owner can rate quality, communication, reliability; sitter can rate instruction clarity, access and communication. Include moderation and review appeals.
