@@ -1,6 +1,6 @@
 # Jungle Tribe - Product specification handoff
 
-Status: Discovery complete; commercial validation pending. This is a product specification, not a finalized technical implementation plan.
+Status: product decisions are recorded in the decision record below and in `GLOSSARY.md` (last updated December 22, 2026). Commercial validation is pending. This is a product specification, not a finalized technical implementation plan.
 
 Read in order:
 1. `01-product-spec.md` - product requirements and flows
