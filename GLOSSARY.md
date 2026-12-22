@@ -31,11 +31,11 @@ An owner's ask to one sitter for care on a set of visits, before the owner confi
 _Avoid_: Reservation, trip, order
 
 **Visit**:
-One occurrence of in-home care within a booking, with a requested date, duration, time window, and services.
+One occurrence of in-home care within a booking, with a date, suggested time windows, an agreed time in minutes and the plants that need care. A visit has no exact start time; the sitter can start it at any time on its day.
 _Avoid_: Booking when referring to only one occurrence in a multi-visit booking
 
 **Service**:
-A kind of plant care offered by a sitter and requested for a visit, such as routine watering, repotting, or pest treatment.
+A kind of plant care task on a visit's checklist, such as routine care or pest treatment. Services aren't priced separately: a visit's price comes from the sitter's rates and the agreed time.
 
 **Specialty**:
 A sitter's stated area of plant-care experience, such as orchids or anthuriums. A specialty is a quality signal, not a certification.
