@@ -206,6 +206,7 @@ Until development starts, agreed rules outside pricing are recorded here.
 - **First collection in onboarding (2026-12-22):** the first collection is optional. Onboarding step 3 keeps "Create collection" and adds "Skip for now". A user who skips goes to the "no collections" empty state. A user can book care with no plants in the catalog.
 - **Public note on a plant (2026-12-22):** each plant has two separate text fields. "Notes" is private: the owner and sitters with access can read it (whether invited people can read it is still open in issue #36). "Public note" is optional and is the only plant text shown on a public plant page. Private notes, care details and sitter updates never appear on public pages. There's no switch that makes the private notes public.
 - **Photos on public pages (2026-12-22):** a public plant page shows only the photos the owner added, each with its date. Photos a sitter added during a visit are never public, and no other text from a timeline entry is shown. An owner who wants to show a sitter's photo adds it again as their own.
+- **Search engines (2026-12-22):** every public collection and public plant page can be indexed by search engines. There's no setting to turn this off; making the collection private is the only way to take it out. This includes sitter collections, which are public while the sitter is active. Copy for the Public option says "Anyone, including search engines". Reason: public collections bring new people to Jungle Tribe. Risk accepted: an owner who shares a link with a few people is also in search results, so the copy has to say so before they choose Public.
 - **Empty plant details (2026-11-06):** all care details are optional. A detail the owner leaves blank isn't shown on the plant page or on any other view.
 
 ## 3. Consequences
@@ -391,3 +392,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
 | Where does the text on a public plant page come from? | A separate, optional "Public note" field. Private notes are never public. (Added 2026-12-22.) | 2.11 |
 | Which photos show on a public plant page? | Only photos the owner added. Sitter photos are never public. (Added 2026-12-22.) | 2.11 |
+| Can search engines index public collections? | Yes, always. No off switch; private is the only way out. (Added 2026-12-22.) | 2.11 |
