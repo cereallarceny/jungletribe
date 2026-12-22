@@ -23,7 +23,7 @@ A nationwide, two-sided marketplace for in-home plant care, paired with a comple
 - Government ID and selfie/liveness match required before activation, via specialist provider; avoid storing raw IDs when feasible.
 - Public documented plant collection required: at least one collection with one plant.
 - Optional experience questions, specialties (orchids, anthuriums, monstera, pest treatment, etc.) and lightweight knowledge assessment as soft quality signals rather than hard exclusion.
-- Auto-approve if hard checks pass; admin can suspend/review. Optional sitter-paid background checks, with clearly differentiated badge and modest ranking benefit, subject to provider and legal review.
+- Auto-approve if hard checks pass; admin can suspend/review. Optional sitter-paid background checks, with a clearly differentiated badge, a search filter and a higher position in the default search order (ADR 0001 section 2.11), subject to provider and legal review.
 - Reviews, collections and specialties appear on sitter profile. Do not imply ID checks certify expertise.
 
 ## Location and discovery
