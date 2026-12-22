@@ -7,6 +7,7 @@
   - Sitters are paid once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (2.6).
   - Collection access at request time, previously ADR 0002, is merged in (2.9). ADR 0002 is retired.
   - Sitter updates are visible to the owner and to sitters with request or booking access, not to invited people (2.9).
+  - Decisions outside pricing are recorded in 2.11. First: the first collection is optional in onboarding.
 - **Deciders:** Patrick Cason, Bia
 - **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → 48 hours after the booking ends, or weekly for long bookings), and collection access (from 3 days before the first visit → from the moment the request is sent).
 - **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, collection privacy, Manage Access, notifications, marketing copy
@@ -198,6 +199,12 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 - **Emergencies** found during a visit use the existing flow: the sitter flags an issue and proposes a fix, and the owner approves it. Approved fixes are billed by that flow, not by changing the visit price.
 - **Refund amounts** for cancellations and no-shows stay under the existing policy (2.6).
 
+### 2.11 Other agreed product rules
+
+Until development starts, agreed rules outside pricing are recorded here.
+
+- **First collection in onboarding (2026-12-22):** the first collection is optional. Onboarding step 3 keeps "Create collection" and adds "Skip for now". A user who skips goes to the "no collections" empty state. A user can book care with no plants in the catalog.
+
 ## 3. Consequences
 
 ### Positive
@@ -378,3 +385,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | When can a sitter start a visit? | From 15 minutes before the scheduled start. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Added 2026-12-22.) | 2.7 |
 | When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
 | Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
+| Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
