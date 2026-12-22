@@ -2,9 +2,11 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-07
+- **Amended:** 2026-12-22 — custom visit times round to the nearest 15 minutes; Start visit unlocks 15 minutes before the scheduled start (see 2.2, 2.7 and section 6)
 - **Deciders:** Patrick Cason, Bia
 - **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → biweekly batches).
 - **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, marketing copy
+- **Related:** [ADR 0002](0002-collection-access-at-request.md) — requested sitters can see the owner's private collections from the moment the request is sent
 
 ---
 
@@ -54,6 +56,8 @@ booking_total = Σ visit_price over all visits
 
 - All money is stored and computed as **integer cents**.
 - Each visit has its own `agreed_minutes`, picked in **15-minute increments**: 15m, 30m, 45m, 1h, 1h 15m, and so on. The minimum is 15 minutes. There's no platform maximum; the sitter's care hours per day is the practical limit.
+- **Custom times:** owners (and sitters, when suggesting a time) can choose **Custom** and type any number of minutes. The app rounds it to the **nearest 15 minutes** and shows the result before saving (50 → 45, 53 → 60, anything under 15 → 15). Only the rounded value is stored as `agreed_minutes`. Because minutes are whole numbers, there are no ties to break.
+- Agreed times are in 15-minute steps, but the **visit clock records time to the second** (2.7). The two never mix: the price uses the agreed minutes, and the clock only gates Finish.
 - Price is **locked when the owner confirms** the booking (see 2.4). Later changes to the sitter's rate never affect confirmed bookings or responses already sent.
 
 **Worked examples** (base $15, $32/hr):
@@ -72,17 +76,17 @@ booking_total = Σ visit_price over all visits
    - Filters: genus/species, collection, location in the home.
    - Select all, and **Copy to all visits**.
    - This selection is a **care instruction**, not a price input. It's shared with sitters so they can judge the time.
-3. **Time per visit.** The owner picks a time for each visit from the 15-minute increments, with "apply to all". The app doesn't compute or suggest a time. If the owner's pick is off, the sitter corrects it with a counter (2.4).
+3. **Time per visit.** The owner picks a time for each visit from the 15-minute increments, or types a custom number of minutes that rounds to the nearest 15 (2.2), with "apply to all". The app doesn't compute or suggest a time. If the owner's pick is off, the sitter corrects it with a counter (2.4).
 4. **Live price preview.** Each sitter's card shows the price at that sitter's rate for the chosen times.
 5. **Send to up to 5 sitters.** The limit of 5 request slots stays. Requests now **expire after 14 days** (previously 72 hours), or at the start of the first visit date if that's sooner.
 6. **Rebooking** the same sitter pre-fills the previous booking's plants and times. The owner can see how long past visits actually took on those visit reports (2.7).
 
 ### 2.4 Responding and confirming (two-step)
 
-1. **Sitter responds** to each request after seeing the dates, selected plants (with photos and care details), and proposed times. The sitter chooses one of:
+1. **Sitter responds** to each request after seeing the dates, selected plants (with photos and care details), and proposed times. The sitter can also browse the owner's private collections from the moment the request arrives ([ADR 0002](0002-collection-access-at-request.md)), so they know what they're taking on. The sitter chooses one of:
    - **Decline**
    - **Accept** as proposed
-   - **Accept with changes.** The sitter counters the time **per visit**, in the same 15-minute increments, with "apply to all" for the common case. The owner sees each changed visit marked with its old and new time, plus the old and new total. Sitters can only change times, not dates or plants. Date or plant changes go through the request thread as a message, and the owner edits and resends the request.
+   - **Accept with changes.** The sitter counters the time **per visit**, in the same 15-minute increments (custom values round to the nearest 15), with "apply to all" for the common case. The owner sees each changed visit marked with its old and new time, plus the old and new total. Sitters can only change times, not dates or plants. Date or plant changes go through the request thread as a message, and the owner edits and resends the request.
 2. **The owner confirms exactly one** sitter who opted in. Acceptance is **not** first-come, first-served. The owner can compare acceptances and counters side by side.
 3. When the owner confirms:
    - The price is locked (rate snapshot + agreed minutes per visit).
@@ -110,14 +114,16 @@ An optional, free meet & greet lets the sitter see the plants in person before c
 
 ### 2.7 The visit clock
 
-- The sitter taps **Start visit** on arrival, which records `started_at`.
+- The sitter taps **Start visit** on arrival, which records `started_at`. On the sitter dashboard, **Start visit** both opens the visit page and starts the clock in one tap; tapping the visit card itself only opens the visit page without starting it.
+- **Earliest start:** Start visit unlocks **15 minutes before the visit's scheduled start time**. Before that the button is disabled and says when it unlocks (for example, "Start unlocks at 9:45"). There's no latest start; a late start is visible in the time log.
+- The clock measures elapsed time **to the second**. The Finish gate compares that against `agreed_minutes` × 60 seconds.
 - **Finish is disabled until elapsed time ≥ `agreed_minutes`**, the same rule Rover uses for walks. The button shows the time remaining (for example, "Finish available in 12 min"). The remaining time is also announced to screen readers, not just shown greyed out.
 - **One visit at a time.** A sitter can't start a visit while another visit (on any booking) is still in progress. The Start button explains why and links to the open visit so the sitter can finish it.
 - **Overruns are absorbed by the sitter.** If care takes longer than agreed, the price does not change.
 - **Forgotten timers:** if the sitter forgets to tap Finish, the clock keeps running. That never changes the price, but the visit isn't payable until it's finished, and the sitter can't start their next visit until they finish it. These two rules make the sitter close the visit; there's no auto-close. The sitter also gets one push reminder at the agreed time + 60 minutes: "Still at your visit? Tap Finish when you leave."
 - **Leaving early:** there's no in-app way to end a visit before the agreed time. A sitter who has to leave (emergency, can't get in) contacts support, which can close the visit and decide on payment and refunds case by case.
 - **Time logs are informational.** The owner sees start time, finish time, and elapsed time on the visit report, so both sides can calibrate future bookings.
-- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. Start and finish events sync through the offline queue, and the server re-checks both rules when they sync.
+- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. The earliest-start rule is enforced the same way. Start and finish events sync through the offline queue, and the server re-checks all three rules when they sync.
 
 ### 2.8 No mid-booking repricing
 
@@ -195,9 +201,10 @@ Booking {
 
 Visit {
   bookingId, date, plantIds[]
-  agreedMinutes: int
+  scheduledStartAt: datetime              // Start unlocks at scheduledStartAt − 15 min
+  agreedMinutes: int                       // multiple of 15; custom input rounded to nearest 15
   priceCents: int                          // locked
-  startedAt?, finishedAt?                  // informational for price; required for payout
+  startedAt?, finishedAt?                  // second precision; informational for price; required for payout
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
   payoutCents: int                         // priceCents × 0.80 unless support adjusts
   payoutStatus: 'not_payable' | 'pending' | 'held' | 'paid' | 'adjusted'
@@ -216,6 +223,8 @@ PayoutBatch {
 - `Visit.priceCents` never changes after `Booking.confirmedAt`. Any refund support decides on is a separate refund record against the visit, not an edit to its price.
 - A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The rule is enforced on the client and validated on the server, including for offline syncs.
 - A sitter has at most one visit `in_progress` at any time, across all bookings.
+- `startedAt ≥ scheduledStartAt − 15 min`, enforced on the client and validated on the server, including for offline syncs.
+- `agreedMinutes` and `proposedMinutes` are always multiples of 15; rounding happens before they're saved.
 - A visit is included in a payout batch only if `status = completed`, `finishedAt ≤ runAt − 48h`, and it isn't held.
 - Time fields are never used to calculate a price or payout amount. They only gate *whether* a visit is payable and *which* batch it falls into.
 - Capacity checks sum `agreedMinutes` of confirmed, non-cancelled visits per sitter per calendar day.
@@ -256,3 +265,6 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | How do meet & greets work with expiry? | Request expiry becomes 14 days (from 72 hours), so a meet & greet fits inside it without any extension. Either side proposes up to 3 slots. One reschedule and one re-estimate. | 2.3, 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
 | Should rates have bounds? | No platform limits. Only basic validation (positive amounts). | 2.1 |
+| Can owners or sitters set a custom visit time? | Yes. Custom minutes round to the nearest 15 (minimum 15) before saving. The clock still tracks to the second. (Added 2026-12-22.) | 2.2 |
+| When can a sitter start a visit? | From 15 minutes before the scheduled start. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Added 2026-12-22.) | 2.7 |
+| When can a requested sitter see the owner's private collections? | From the moment the request is sent. See ADR 0002. | 2.4 |
