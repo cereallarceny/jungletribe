@@ -24,7 +24,11 @@ An individual plant documented in a collection, with its own details and photo h
 
 **Booking**:
 An arrangement for one selected sitter to provide care over one or more visits, grouped into a single checkout.
-_Avoid_: Order, reservation
+_Avoid_: Order, reservation, trip
+
+**Request**:
+A customer's ask to one sitter for care on a set of visits, before the customer confirms. A request becomes a booking only when the customer confirms that sitter. The app says "request" before confirmation and "booking" after.
+_Avoid_: Reservation, trip, order
 
 **Visit**:
 One occurrence of in-home care within a booking, with a requested date, duration, time window, and services.
