@@ -350,7 +350,7 @@ CollectionAccessGrant {
 - **#16, #18, #8** Booking and request flows, rate settings, capacity (agreed minutes only), and the 15-minute time picker. Update them to the new fields and formula.
 - **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps, with a server re-check on sync.
 - **#27** Marketing site: update the estimator inputs and the FAQ copy.
-- **Payouts issue(s):** one payout 48 hours after the booking ends, weekly payouts for bookings longer than 14 days, late-visit and cancellation payouts, and support holds on single visits.
+- **#18** (with #8, #26, #27, #28, #30, #31 and #44) Payouts: one payout 48 hours after the booking ends, weekly payouts for bookings longer than 14 days, late-visit and cancellation payouts, and support holds on single visits.
 - **#57** Closed as not planned: the app has no meet & greet feature and no re-estimate (2.5).
 
 For collection access (2.9):
