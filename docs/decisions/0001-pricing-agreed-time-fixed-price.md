@@ -2,11 +2,14 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-07
-- **Amended:** 2026-12-22 — custom visit times round to the nearest 15 minutes; Start visit unlocks 15 minutes before the scheduled start (see 2.2, 2.7 and section 6)
+- **Amended:** 2026-12-22
+  - Custom visit times round to the nearest 15 minutes; Start visit unlocks 15 minutes before the scheduled start (2.2, 2.7).
+  - Sitters are paid once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (2.6).
+  - Collection access at request time, previously ADR 0002, is merged in (2.9). ADR 0002 is retired.
 - **Deciders:** Patrick Cason, Bia
-- **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → biweekly batches).
-- **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, marketing copy
-- **Related:** [ADR 0002](0002-collection-access-at-request.md) — requested sitters can see the owner's private collections from the moment the request is sent
+- **Supersedes:** Fixed visit lengths (30/60 min tiers with per-plant add-ons) used in design v2. Also changes request expiry (72 hours → 14 days) and payout timing (after each visit → 48 hours after the booking ends, or weekly for long bookings), and collection access (from 3 days before the first visit → from the moment the request is sent).
+- **Affects:** Sitter rates, booking requests, meet & greets, visit logging, payments, payouts, collection privacy, Manage Access, notifications, marketing copy
+- **Scope:** until development officially starts, this is the single record of the app's agreed final state. New decisions amend this document; separate ADRs begin with development.
 
 ---
 
@@ -83,7 +86,7 @@ booking_total = Σ visit_price over all visits
 
 ### 2.4 Responding and confirming (two-step)
 
-1. **Sitter responds** to each request after seeing the dates, selected plants (with photos and care details), and proposed times. The sitter can also browse the owner's private collections from the moment the request arrives ([ADR 0002](0002-collection-access-at-request.md)), so they know what they're taking on. The sitter chooses one of:
+1. **Sitter responds** to each request after seeing the dates, selected plants (with photos and care details), and proposed times. The sitter can also browse the owner's private collections from the moment the request arrives (2.9), so they know what they're taking on. The sitter chooses one of:
    - **Decline**
    - **Accept** as proposed
    - **Accept with changes.** The sitter counters the time **per visit**, in the same 15-minute increments (custom values round to the nearest 15), with "apply to all" for the common case. The owner sees each changed visit marked with its old and new time, plus the old and new total. Sitters can only change times, not dates or plants. Date or plant changes go through the request thread as a message, and the owner edits and resends the request.
@@ -109,8 +112,31 @@ An optional, free meet & greet lets the sitter see the plants in person before c
 - **Charge:** the full booking total is charged to the owner's payment method at confirmation.
 - **Service fee:** 20%, deducted from the sitter's side (the sitter keeps 80%, the same split as Rover).
 - **What gets paid:** a visit is payable only once it has **both a start and a finish** (2.7). A visit that was never started, or started but never finished, is not paid.
-- **When it's paid:** payouts run in **batches every two weeks**. Each batch includes every payable visit that was **finished at least 48 hours before the batch runs**, at `visit_price × 0.80` each. Example: a $31.00 visit pays out $24.80. The 48-hour window gives owners time to report a problem; a visit reported to support in that window is held out of the batch until support resolves it.
-- **Cancellations, refunds and no-shows** follow the existing cancellation policy, applied per unperformed visit at its locked price. This ADR leaves that policy unchanged.
+- **How much:** each payable visit pays `visit_price × 0.80`. Example: a $31.00 visit pays out $24.80.
+- **When it's paid:** it depends on the booking's length, counted in calendar days from the first scheduled visit date to the last, both included. The length is set at confirmation and later cancellations of single visits don't change it.
+
+| Booking length | Payout |
+|---|---|
+| **14 days or less** | **One payout, 48 hours after the booking ends**, covering every payable visit. |
+| **More than 14 days** | **Weekly.** Each Monday–Sunday week is paid 48 hours after that Sunday ends. The week in which the booking ends is paid by a final payout, 48 hours after the booking ends. |
+
+- **When a booking ends:** when its last visit that wasn't cancelled is finished. If that visit isn't finished, the booking ends at the end of that visit's day. A cancelled booking ends at the moment it's cancelled. Days and weeks use the time zone of the owner's home.
+- **Unfinished visits never block a payout.** The payout runs on time without them. If a visit is finished after its payout was due, it goes into the booking's next payout, or is paid 48 hours after it was finished if no payout is left.
+- **Problem reports:** the 48-hour window gives owners time to report a problem. Only the reported visits are held until support resolves them; the rest of the payout goes out on time.
+- **Late cancellations:** when the cancellation policy lets the sitter keep part of the price, the 20% service fee applies to that amount and the rest is paid 48 hours after the cancellation. Any finished visits not yet paid go out in the same payout.
+- **Bank timing:** these times are when Jungle Tribe starts the payout. The bank can take a few more days.
+
+**Payout examples:**
+
+| Booking | Payouts |
+|---|---|
+| Nov 12–20 (9 days), $130 total, last visit finished Fri, Nov 20 at 9:30 am | One payout of **$104.00** on Sun, Nov 22 at 9:30 am |
+| One $31 visit each Wednesday, Jan 6 – Mar 31 (85 days), last visit finished at 10:00 am | **$24.80** for each week, 48 hours after Sunday ends; the last $24.80 on Fri, Apr 2 at 10:00 am |
+| $130 booking cancelled inside the 50% window, sitter keeps $65 | One payout of **$52.00**, 48 hours after the cancellation |
+
+This follows Rover: one payout 48 hours after a booking with fixed dates, and weekly payouts for repeating care. Rover pays the weekly ones on the Tuesday after the week of service.
+
+- **Cancellations, refunds and no-shows** follow the existing cancellation policy, applied per unperformed visit at its locked price. This ADR leaves the refund rules unchanged and only sets how the sitter's share is paid out.
 
 ### 2.7 The visit clock
 
@@ -129,11 +155,46 @@ An optional, free meet & greet lets the sitter see the plants in person before c
 
 **Remaining visits are never repriced**, even if logs show visits taking much longer or shorter than agreed. That kind of repricing is complicated, and owners and sitters don't know it from other platforms. Calibration happens **between bookings**: once a relationship exists, both sides know how long the care really takes and book the next time accordingly.
 
-### 2.9 Out of scope
+### 2.9 Collection access for requested and booked sitters
 
-- **Add-ons** (repotting, pest treatment, pruning sessions) will be decided in a separate ADR. Until then, extra work is handled through the agreed time.
+**When an owner sends a booking request to a sitter, that sitter immediately gets view-only access to all of the owner's private collections. Access lasts while the request is open and, if the sitter is confirmed, until the booking ends.**
+
+The plant picks tell the sitter *which* plants need care, but not their size, condition, pots, pests or care notes. Sitters absorb underestimated times (2.7), so they need to inspect the collection **before** they decide whether to accept and how much time to ask for.
+
+| Event | Sitter's access to private collections |
+|---|---|
+| Owner sends a request to the sitter | **Starts immediately**, view-only |
+| Sitter declines | Ends immediately |
+| Request expires (14 days, or at the first visit) | Ends at expiry |
+| Owner withdraws the request | Ends immediately |
+| Owner confirms another sitter (request released) | Ends immediately |
+| Owner confirms this sitter | Continues through the booking |
+| Booking ends (last visit finished) or is cancelled | Ends |
+
+- **Scope:** all of the owner's private collections, account-wide, view-only. That's the same scope a booked sitter had before; only the start time moves earlier. Public collections are visible to everyone anyway.
+- **What a requested sitter can see:** plants, photos, photo timeline, care details (watering needs, light, soil, pot size, pet safety, temperature and humidity, fertilizing, pruning, notes) and earlier sitter updates.
+- **What waits for confirmation:** the street address, entry and access notes, and household notes. These unlock only once the owner confirms the sitter, as before.
+- **What a requested sitter can't do:** post sitter updates, add photos to the timeline, or flag issues. Those need a confirmed booking with a started visit.
+- **Several requested sitters at once:** up to 5 sitters (the request-slot limit) can see the collections at the same time. Each one's access follows their own request.
+- **Owner control:** the owner sees who can view their collections on Manage Access, grouped as "Requested · until the request closes" and "Booked · until the booking ends". Withdrawing a request is how an owner removes a requested sitter's access early; there's no separate toggle.
+- **Disclosure:** the request flow tells the owner, before they send, that the sitter will be able to see their private collections right away. The Private visibility option says "you, people you invite, and sitters you request or book".
+- **Invites are unchanged:** people the owner invites by email keep long-term, view-only access until removed.
+- **No auto-grant toggle.** Access follows the request; owners don't switch it on or off per request.
+
+**Alternatives considered:**
+
+| Option | Why not |
+|---|---|
+| Keep "3 days before the first visit" | The sitter commits before seeing the plants. That's the problem this ADR fixes. |
+| Access from acceptance | The sitter still accepts blind, which is exactly the decision they need the collection for. |
+| Share only the plants picked for the visits | Simpler privacy story, but sitters lose context (the rest of the collection, past sitter updates) and owners would have to keep picks perfectly accurate. Could be revisited if owners push back. |
+| Owner chooses per request | Adds a decision to every request, and owners who say no leave sitters guessing again. |
+
+### 2.10 Out of scope
+
+- **Add-ons** (repotting, pest treatment, pruning sessions) will be decided later and added here. Until then, extra work is handled through the agreed time.
 - **Emergencies** found during a visit use the existing flow: the sitter flags an issue and proposes a fix, and the owner approves it. Approved fixes are billed by that flow, not by changing the visit price.
-- **Cancellation policy** and **no-shows** stay under the existing policy (2.6).
+- **Refund amounts** for cancellations and no-shows stay under the existing policy (2.6).
 
 ## 3. Consequences
 
@@ -143,18 +204,27 @@ An optional, free meet & greet lets the sitter see the plants in person before c
 - **Value-aligned:** a 15-minute top-up costs less than a 45-minute full watering. Owners no longer pay for unused time.
 - **Easy for sitters:** three fields to fill in, and the sitter sees the plants before committing.
 - **Easy for owners:** time is a simple 15-minute picker, and sitters correct it if needed.
-- **Familiar:** fixed price, upfront charge, a minimum-duration clock, one visit at a time, and paid-only-when-finished all mirror patterns users know from Rover.
-- **Fits long trips:** any set of dates, with per-visit plants and times and copy-to-all.
+- **Familiar:** fixed price, upfront charge, a minimum-duration clock, one visit at a time, and paid-only-when-finished all mirror patterns users know from Rover. So do the payout rules.
+- **Fits long trips:** any set of dates, with per-visit plants and times and copy-to-all. Weekly payouts mean sitters don't wait months for their money.
+- **One simple payout for most bookings:** the sitter sees one amount for one booking.
+- **No surprises for sitters.** They see the real collection before deciding and before suggesting a time, so estimates get better.
+- **Fewer cancellations and disputes** from sitters who discover a job is bigger than expected.
+- **Simpler rule to explain:** "if you request a sitter, they can see your plants".
 
 ### Negative and trade-offs
 
 - **Estimation risk sits with the sitter.** Sitters who underestimate absorb the overrun on that booking. Mitigations: plant visibility before accepting, per-visit counters, and the meet & greet re-estimate.
 - **The Finish gate can feel restrictive** on a visit that is genuinely done early. We accept this to protect owners and keep "agreed time" meaningful. Real exceptions go to support.
-- **Slower payouts.** Biweekly batches plus the 48-hour window mean a sitter can wait up to about 16 days for a visit's payout, compared with paying after each visit.
+- **Payouts wait for the booking to end.** On a 14-day booking, the first visit is paid about 16 days after it happens.
+- **A step at 14 days.** A 15-day booking gets its first payout after its first week ends, sooner than a 14-day booking gets its only one. We accept this to keep one payout for most bookings.
+- **Money is held for longer on long bookings.** Owners pay the full total up front, so part of it waits weeks or months. This isn't escrow and must never be described as escrow. The Stripe funds flow must be confirmed before launch.
 - **Longer expiry ties up sitters.** With 14-day requests, a sitter's acceptance can sit unconfirmed for up to two weeks. Capacity isn't reserved until confirmation, so it doesn't block their calendar, but it can mean more "Released: owner chose another sitter" outcomes.
 - **No rate limits** means a typo (for example, $320/hr) isn't caught by the app. The live price preview on the settings screen is the safeguard.
 - **Two-step confirmation adds a step** for owners compared with auto-booking on first acceptance. We accept it in exchange for owner choice and comparable offers.
 - **Price can't track reality within a booking.** This is intentional (see 2.8).
+- **Wider exposure of private collections.** Up to 5 sitters can see an owner's private collections at once, including sitters who decline. Mitigations: the address and access notes stay locked until confirmation, every grant ends when its request closes, and owners are told before sending.
+- **Private no longer means "only people I've chosen to book".** Copy has to be clear that requesting a sitter shares the collections.
+- **More grant churn** to track and audit, since most requests end without a booking.
 
 ## 4. Data model sketch
 
@@ -197,6 +267,9 @@ Booking {
   rateSnapshot: SitterRate                 // locked at confirmation
   totalCents: int
   chargeId
+  payoutSchedule: 'single' | 'weekly'      // set at confirmation; weekly if longer than 14 days
+  endedAt?                                 // last visit finished, end of its day, or cancelledAt
+  cancelledAt?
 }
 
 Visit {
@@ -208,13 +281,25 @@ Visit {
   status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
   payoutCents: int                         // priceCents × 0.80 unless support adjusts
   payoutStatus: 'not_payable' | 'pending' | 'held' | 'paid' | 'adjusted'
-  payoutBatchId?
+  payoutId?
 }
 
-PayoutBatch {
-  id, sitterId, runAt                      // every 2 weeks
-  visitIds[]                               // completed, finishedAt ≤ runAt − 48h, not held
+Payout {
+  id, sitterId, bookingId
+  kind: 'final' | 'weekly' | 'late_visit' | 'cancellation'
+  runAt                                    // 48h after booking end, Sunday's end, late finish or cancellation
+  visitIds[]                               // completed, not held, not already paid
+  cancellationShareCents?: int             // sitter's kept share × 0.80
   totalCents: int
+}
+
+CollectionAccessGrant {
+  ownerId, granteeId
+  source: 'request' | 'booking' | 'invite'
+  requestId?, bookingId?
+  startsAt                       // request.sentAt for source = 'request'
+  endsAt?                        // set when the request closes or the booking ends
+  revokedReason?: 'declined' | 'expired' | 'withdrawn' | 'released' | 'booking_ended' | 'booking_cancelled' | 'removed'
 }
 ```
 
@@ -225,9 +310,17 @@ PayoutBatch {
 - A sitter has at most one visit `in_progress` at any time, across all bookings.
 - `startedAt ≥ scheduledStartAt − 15 min`, enforced on the client and validated on the server, including for offline syncs.
 - `agreedMinutes` and `proposedMinutes` are always multiples of 15; rounding happens before they're saved.
-- A visit is included in a payout batch only if `status = completed`, `finishedAt ≤ runAt − 48h`, and it isn't held.
-- Time fields are never used to calculate a price or payout amount. They only gate *whether* a visit is payable and *which* batch it falls into.
+- A visit is included in a payout only if `status = completed`, `finishedAt ≤ runAt − 48h`, it isn't held, and it isn't in another payout.
+- A `single` booking has one `final` payout. A `weekly` booking has at most one `weekly` payout for each Monday–Sunday week, plus one `final` payout. If the booking is cancelled, a `cancellation` payout replaces the `final` one. Visits finished after the last payout was due get a `late_visit` payout.
+- An unfinished or held visit never delays the other visits in a payout. Released held visits are paid when support resolves them.
+- A payout with a total of zero isn't created.
+- Time fields are never used to calculate a price or payout amount. They only gate *whether* a visit is payable and *which* payout it falls into.
 - Capacity checks sum `agreedMinutes` of confirmed, non-cancelled visits per sitter per calendar day.
+- Sending a request creates a `request` grant for that sitter in the same transaction.
+- Every request state change to declined, expired, withdrawn or released closes the grant in the same transaction.
+- Confirming a sitter turns their grant into a `booking` grant (or closes the request grant and opens a booking grant) with no gap.
+- Address, entry notes and household notes are checked against a **booking** grant, never a request grant.
+- The server checks grants on every read; nothing is cached on the client past the grant's end.
 
 ## 5. Impacts
 
@@ -235,12 +328,15 @@ PayoutBatch {
 
 | Page | Change |
 |---|---|
-| 04 Find care | Replace visit-length search with dates + plants per visit + a 15-minute time picker. Add the price preview per sitter. Review Request shows the per-visit breakdown. Requests list: the owner compares acceptances and counters (old vs new time per visit), then confirms one. Expiry copy becomes 14 days. |
-| 05 Sitters | Services & Rates becomes base fee, hourly rate, and care hours/day, with helper text and a live price example (no rate limits). Booking Request: plants, proposed times, and Decline / Accept / Accept with changes (per-visit counter in 15-minute steps + apply to all). |
+| 03 Collections | Create/Edit Collection Private description, Manage Access (requested vs booked groups, new explanation), and "who can see" copy. |
+| 04 Find care | Replace visit-length search with dates + plants per visit + a 15-minute time picker. Add the price preview per sitter. Review Request shows the per-visit breakdown. Requests list: the owner compares acceptances and counters (old vs new time per visit), then confirms one. Expiry copy becomes 14 days. Care Details privacy line, Review Request and Request Sent: the sitter can see private collections as soon as the request is sent. |
+| 05 Sitters | Services & Rates becomes base fee, hourly rate, and care hours/day, with helper text and a live price example (no rate limits). Booking Request: plants, proposed times, and Decline / Accept / Accept with changes (per-visit counter in 15-minute steps + apply to all). Booking Request: "View Jordan's collections" available while deciding; address and notes still locked until confirmed. Apply · Payout, Booking Request and the dashboard: new payout timing copy, no shared Friday payout. |
 | 06 Log Visit | Start/Finish timer, Finish disabled with the remaining-time countdown, a blocked Start state when another visit is in progress, "Contact support" for leaving early, informational time log. |
-| 09 Bookings & Payments | Price breakdown (base + extra time) per visit, charged at confirmation. Payouts move from per-visit to biweekly batches: a payout schedule, the next batch date, and visit states (not payable, pending, held, paid). Payout Detail = visit price − 20% (remove add-on lines). |
-| 11 Notifications & Messages | Request thread shows counters, meet & greet proposals (3 slots), scheduling, and the re-estimate. New notifications: "Sitter countered", "Meet & greet proposed / scheduled", "Sitter re-estimated", "Released: owner chose another sitter", "Still at your visit?", "Payout sent". |
-| 13 Marketing site | Become a Sitter estimator uses base fee, hourly rate, and care hours. FAQ explains agreed time, the Finish rule, meet & greets, biweekly payouts, and no mid-booking repricing. |
+| 07 Onboarding | First Collection Private description. |
+| 08 Account | Home & Access copy (address and notes only after confirmation). Payout Methods: new payout schedule copy. |
+| 09 Bookings & Payments | Price breakdown (base + extra time) per visit, charged at confirmation. Earnings and Payout Detail are grouped by booking: one payout 48 hours after the booking ends, or a weekly schedule for bookings longer than 14 days, with the next payout date and visit states (not payable, pending, held, paid). Payout Detail = visit price − 20% (remove add-on lines). Status steps: access starts at request, not 3 days before. |
+| 11 Notifications & Messages | Request thread shows counters, meet & greet proposals (3 slots), scheduling, and the re-estimate. New notifications: "Sitter countered", "Meet & greet proposed / scheduled", "Sitter re-estimated", "Released: owner chose another sitter", "Still at your visit?", "Payout sent". "Marcus can now see your private collections" fires when the request is sent. |
+| 13 Marketing site | Become a Sitter estimator uses base fee, hourly rate, and care hours. FAQ explains agreed time, the Finish rule, meet & greets, payouts 48 hours after the booking ends (weekly for long bookings), and no mid-booking repricing. FAQ "What can a sitter see?" answer. |
 
 ### GitHub issues
 
@@ -248,8 +344,17 @@ PayoutBatch {
 - **#16, #18, #8** Booking and request flows, rate settings, capacity (agreed minutes only), and the 15-minute time picker. Update them to the new fields and formula.
 - **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps, with a server re-check on sync.
 - **#27** Marketing site: update the estimator inputs and the FAQ copy.
-- **Payouts issue(s):** change from per-visit payouts to biweekly batches with the 48-hour window and support holds.
+- **Payouts issue(s):** one payout 48 hours after the booking ends, weekly payouts for bookings longer than 14 days, late-visit and cancellation payouts, and support holds on single visits.
 - **New issue needed:** meet & greet scheduling and the one-time re-estimate (2.5).
+
+For collection access (2.9):
+
+- **#13** Private collections and access window: replace the 3-day window with request-time access and the grant lifecycle above.
+- **#17** Booking requests: create and close grants with request state changes.
+- **#16, #15** Sitter request review and public profiles: let a requested sitter open the owner's collections.
+- **#28** Notifications: the access notification timing.
+- **#27** Marketing FAQ copy.
+- **#29** States: what a sitter sees when a request closes while they're browsing the collections ("This request has closed").
 
 ## 6. Resolved questions
 
@@ -259,7 +364,9 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 |---|---|---|
 | How does a sitter end a visit early for a real reason? | No in-app early exit. The sitter contacts support, which handles it case by case. | 2.7 |
 | What happens to forgotten timers? | No auto-close. A visit is only payable once finished, and a sitter can't start another visit until they finish the open one. One reminder at agreed time + 60 min. | 2.6, 2.7 |
-| When are sitters paid? | Biweekly batches including every visit finished at least 48 hours before the run. | 2.6 |
+| When are sitters paid? | Once, 48 hours after the booking ends. Bookings longer than 14 days are paid weekly (Monday–Sunday), 48 hours after Sunday ends, with a final payout 48 hours after the booking ends. (Changed 2026-12-22.) | 2.6 |
+| What if a visit is unfinished or reported when the payout is due? | Only that visit waits. The rest is paid on time. (Added 2026-12-22.) | 2.6 |
+| How is the sitter's share of a late cancellation paid? | Minus the 20% fee, 48 hours after the cancellation. (Added 2026-12-22.) | 2.6 |
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | How do meet & greets work with expiry? | Request expiry becomes 14 days (from 72 hours), so a meet & greet fits inside it without any extension. Either side proposes up to 3 slots. One reschedule and one re-estimate. | 2.3, 2.5 |
@@ -267,4 +374,4 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Should rates have bounds? | No platform limits. Only basic validation (positive amounts). | 2.1 |
 | Can owners or sitters set a custom visit time? | Yes. Custom minutes round to the nearest 15 (minimum 15) before saving. The clock still tracks to the second. (Added 2026-12-22.) | 2.2 |
 | When can a sitter start a visit? | From 15 minutes before the scheduled start. Start visit on the dashboard opens the visit and starts the clock; tapping the card only opens it. (Added 2026-12-22.) | 2.7 |
-| When can a requested sitter see the owner's private collections? | From the moment the request is sent. See ADR 0002. | 2.4 |
+| When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
