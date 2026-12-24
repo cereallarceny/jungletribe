@@ -165,6 +165,18 @@ This follows Rover: one payout 48 hours after a booking with fixed dates, and we
 
 **Remaining visits are never repriced**, even if logs show visits taking much longer or shorter than agreed. That kind of repricing is complicated, and owners and sitters don't know it from other platforms. Calibration happens **between bookings**: once a relationship exists, both sides know how long the care really takes and book the next time accordingly.
 
+**Changes after confirmation (2026-12-24, first release):** a visit that hasn't started can move to another day, at the same agreed time and price, if both people agree.
+
+- **Who can ask:** the owner or the sitter, in the booking's messages. The other person accepts or declines. Each visit has at most one open move request.
+- **Until it's accepted, the old date stays valid.** No answer means no change. A move request ends after 3 days, or when the day of the old or the new date starts, if that's sooner.
+- **Capacity:** the app checks that the sitter has time on the new day, when the request is made and again when it's accepted.
+- **Removing a visit** is cancelling it, under the cancellation policy.
+- **Adding a visit** is a new request to the same sitter with "Book again", which pre-fills the address, plants and times (2.3).
+- **The cancellation deadline stays with the original date,** so moving a visit never earns a better refund.
+- **The payout schedule** (single or weekly) stays as set at confirmation. The booking's end, and the access that depends on it, follow the moved visit.
+
+**Planned for later:** owners and sitters can change a booking more freely, also after it has started: add visits, extend it, or change the agreed time of visits that haven't started, with the extra charge or refund handled in the same booking. This is a known inconvenience of the first release, not a permanent limit. It needs its own decision on charges, refunds and payouts. To keep it possible, the first release stores each visit's price separately, keeps a history of agreed changes, and doesn't assume that a booking has only one charge.
+
 ### 2.9 Collection access for requested and booked sitters
 
 **When an owner sends a booking request to a sitter, that sitter immediately gets view-only access to all of the owner's private collections. Access lasts while the request is open and, if the sitter is confirmed, until the booking ends.**
@@ -314,7 +326,7 @@ Booking {
   id, ownerId, sitterId, confirmedAt
   rateSnapshot: SitterRate                 // locked at confirmation
   totalCents: int
-  chargeId
+  chargeIds[]                              // one in the first release; more when bookings can be extended (2.8)
   payoutSchedule: 'single' | 'weekly'      // set at confirmation; weekly if longer than 14 days
   endedAt?                                 // last visit finished, end of its day, or cancelledAt
   cancelledAt?
@@ -322,6 +334,7 @@ Booking {
 
 Visit {
   bookingId, date, plantIds[]
+  originalDate                             // set at confirmation; cancellation deadlines use this
   suggestedWindows: ('morning' | 'afternoon' | 'evening')[]   // from the request; informational only. No exact start time is stored
   agreedMinutes: int                       // multiple of 15; custom input rounded to nearest 15
   priceCents: int                          // locked
@@ -339,6 +352,13 @@ Payout {
   visitIds[]                               // completed, not held, not already paid
   cancellationShareCents?: int             // sitter's kept share × 0.80
   totalCents: int
+}
+
+VisitMove {
+  visitId, requestedBy
+  fromDate, toDate
+  status: 'open' | 'accepted' | 'declined' | 'expired' | 'withdrawn'
+  expiresAt                                // min(createdAt + 3 days, start of fromDate, start of toDate)
 }
 
 CollectionAccessGrant {
@@ -420,6 +440,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Can an owner use an address other than their home? | Yes, typed for that request only. One home is saved. (Added 2026-12-24.) | 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
+| Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
 | When does a new sitter show in search? | When the application is approved. It includes rates and weekly hours, so every sitter in search has a price. (Added 2026-12-24.) | 2.11 |
