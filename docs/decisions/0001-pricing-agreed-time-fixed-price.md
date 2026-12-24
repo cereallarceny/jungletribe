@@ -140,7 +140,7 @@ booking_total = Σ visit_price over all visits
 - **Missed visits (2026-12-24):** a visit is missed when its day ends and no start was recorded.
   - At 6 pm on the visit's day, the sitter gets a reminder if the visit hasn't started. The next morning, the owner and the sitter are told that no visit was recorded, and that a sitter who was offline may still send it.
   - **48 hours after the day ends, the owner gets a full refund for that visit** automatically, including the service fee. The sitter isn't paid for it.
-  - If a valid start and finish sync before then, the visit counts and nothing is refunded.
+  - If a start and finish sync before then, the visit counts and nothing is refunded.
   - The sitter can answer "I was there" or "I couldn't get in". The refund then waits, and support decides.
   - After one missed visit, the owner can cancel all remaining visits for a full refund.
   - A visit that was started but not finished isn't missed; the sitter can still finish it (2.7).
@@ -171,7 +171,8 @@ This follows Rover: one payout 48 hours after a booking with fixed dates, and we
 - **Forgotten timers:** if the sitter forgets to tap Finish, the clock keeps running. That never changes the price, but the visit isn't payable until it's finished, and the sitter can't start their next visit until they finish it. These two rules make the sitter close the visit; there's no auto-close. The sitter also gets one push reminder at the agreed time + 60 minutes: "Still at your visit? Tap Finish when you leave."
 - **Leaving early:** there's no in-app way to end a visit before the agreed time. A sitter who has to leave (emergency, can't get in) contacts support, which can close the visit and decide on payment and refunds case by case.
 - **Time logs are informational.** The owner sees start time, finish time, and elapsed time on the visit report, so both sides can calibrate future bookings.
-- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. The visit-day rule is enforced the same way. Start and finish events sync through the offline queue, and the server re-checks all three rules when they sync.
+- **Offline:** the clock runs from device timestamps, and the Finish gate and the one-visit-at-a-time rule are enforced locally, so they work without a connection. The visit-day rule is enforced the same way. Start and finish events sync through the offline queue.
+- **The server trusts the app's record (2026-12-24).** The app enforces the visit rules; the server accepts the times it sends and doesn't check the rules again. Nobody reviews a record because its times look unusual. If the phone's clock is wrong, the app compares it with the server's clock and corrects the times. If the sitter used two phones, the first Start and the first Finish count, and photos and notes from both are kept. The server still checks that the sender is the booked sitter and never counts the same record twice. The app warns the sitter when a record has waited on the phone for 24 hours. The owner sees the times on the visit report and can report a problem as usual (2.6).
 
 ### 2.8 No mid-booking repricing
 
@@ -238,6 +239,7 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 
 Until development starts, agreed rules outside pricing are recorded here.
 
+- **Trust people and keep support small (2026-12-24):** rules assume that owners and sitters are honest. Where possible, the app settles a problem automatically instead of sending it to support. Support is for safety and real disputes.
 - **First collection in onboarding (2026-12-22):** the first collection is optional. Onboarding step 3 keeps "Create collection" and adds "Skip for now". A user who skips goes to the "no collections" empty state. A user can book care with no plants in the catalog.
 - **Public note on a plant (2026-12-22):** each plant has two separate text fields. "Notes" is private: the owner, people the owner invites to the collection, and sitters with request or booking access can read it. The Notes field says so in its helper text. "Public note" is optional and is the only plant text shown on a public plant page. Private notes, care details and sitter updates never appear on public pages. There's no switch that makes the private notes public.
 - **Photos on public pages (2026-12-22, changed 2026-12-24):** a public plant page shows only the photos on the plant's timeline, each with its date and no other text. Photos a sitter takes during a visit go to the plant's private sitter updates, never to the timeline automatically. The owner can tap **Add photo to timeline** on a sitter update. That copies the photo and its date, and the copy is then a normal timeline photo: it's public if the plant is public. The sitter's note and name aren't copied, and the original update stays private. The button's helper text says "If this plant is public, the photo will be too." The sitter terms must say that owners can keep and share visit photos.
@@ -386,9 +388,9 @@ CollectionAccessGrant {
 **Invariants:**
 
 - `Visit.priceCents` never changes after `Booking.confirmedAt`. Any refund support decides on is a separate refund record against the visit, not an edit to its price.
-- A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The rule is enforced on the client and validated on the server, including for offline syncs.
-- A sitter has at most one visit `in_progress` at any time, across all bookings.
-- `startedAt` falls on the visit's `date` in the time zone of the owner's home, enforced on the client and validated on the server, including for offline syncs.
+- A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The app enforces the rule; the server trusts the app's times (2.7).
+- A sitter has at most one visit `in_progress` at any time, across all bookings. The app enforces this.
+- `startedAt` falls on the visit's `date` in the time zone of the owner's home. The app enforces this, after correcting a wrong clock.
 - `agreedMinutes` and `proposedMinutes` are always multiples of 15; rounding happens before they're saved.
 - A visit is included in a payout only if `status = completed`, `finishedAt ≤ runAt − 48h`, it isn't held, and it isn't in another payout.
 - A `single` booking has one `final` payout. A `weekly` booking has at most one `weekly` payout for each Monday–Sunday week, plus one `final` payout. If the booking is cancelled, a `cancellation` payout replaces the `final` one. Visits finished after the last payout was due get a `late_visit` payout.
@@ -422,7 +424,7 @@ CollectionAccessGrant {
 
 - **#17** Two-step confirmation replaces auto-withdrawing other requests when one sitter accepts. Requests are released only when the owner confirms. Add per-visit counters and change expiry from 72 hours to 14 days.
 - **#16, #18, #8** Booking and request flows, rate settings, capacity (agreed minutes only), and the 15-minute time picker. Update them to the new fields and formula.
-- **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps, with a server re-check on sync.
+- **#30** Offline visit logging: enforce the Finish gate and one-visit-at-a-time locally from device timestamps. The server trusts the synced record (2.7).
 - **#27** Marketing site: update the estimator inputs and the FAQ copy.
 - **#18** (with #8, #26, #27, #28, #30, #31 and #44) Payouts: one payout 48 hours after the booking ends, weekly payouts for bookings longer than 14 days, late-visit and cancellation payouts, and support holds on single visits.
 - **#57** Closed as not planned: the app has no meet & greet feature and no re-estimate (2.5).
@@ -453,6 +455,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | Which requests close when the owner confirms a sitter? | Only the ones sent for the same care. Requests for other dates or another address stay open. (Added 2026-12-24.) | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
+| What if an offline visit record looks wrong? | It counts. The app corrects a wrong clock, and the server trusts the record without a review. (Added 2026-12-24.) | 2.7 |
 | What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter answers. (Added 2026-12-24.) | 2.6 |
 | Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
