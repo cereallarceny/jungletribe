@@ -104,6 +104,13 @@ booking_total = Σ visit_price over all visits
    - The sitter's capacity is reserved for those dates.
 4. **Capacity is reserved at confirmation**, not when the sitter accepts. If the sitter's capacity filled in the meantime, confirmation fails with a clear message and the owner can choose another sitter. Search and the request flow hide or flag sitters who can't fit the request on one or more dates.
 
+5. **No payment, no booking (2026-12-24).** The four effects in step 3 happen together, and only when the payment succeeds. If the card is declined:
+   - The booking doesn't exist yet. The address stays locked, the price isn't locked and the sitter's dates aren't held.
+   - The owner's other open requests stay open.
+   - The owner is told immediately and can use another card until the request expires. An extra check that the bank asks for happens on the same screen.
+   - The sitter isn't told about the declined card and still sees that the owner hasn't confirmed.
+   - If another owner books the sitter first, confirmation fails as in step 4. The owner isn't charged and can choose another sitter.
+
 ### 2.5 Meeting before the booking, and changes to a response
 
 - **No meet & greet feature.** The app doesn't schedule, track or know about meetings between an owner and a sitter. If they want to meet before the booking, they arrange it themselves in messages. There are no rules for it.
@@ -412,6 +419,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
 | Can an owner use an address other than their home? | Yes, typed for that request only. One home is saved. (Added 2026-12-24.) | 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
+| What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
 | When does a new sitter show in search? | When the application is approved. It includes rates and weekly hours, so every sitter in search has a price. (Added 2026-12-24.) | 2.11 |
