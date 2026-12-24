@@ -178,7 +178,8 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 - **What waits for confirmation:** the street address, entry and access notes, and household notes. These unlock only once the owner confirms the sitter, as before.
 - **What a requested sitter can't do:** post sitter updates, add visit photos, or flag issues. Those need a confirmed booking with a started visit.
 - **Several requested sitters at once:** up to 5 sitters (the request-slot limit) can see the collections at the same time. Each one's access follows their own request.
-- **Owner control:** the owner sees who can view their collections on Manage Access, grouped as "Requested · until the request closes" and "Booked · until the booking ends". Withdrawing a request is how an owner removes a requested sitter's access early; there's no separate toggle.
+- **Owner control:** the owner sees who can view their collections on Manage Access, grouped as "Requested · until the request closes" and "Booked · until the booking ends". Withdrawing a request is how an owner removes a requested sitter's access early, and cancelling the booking is how an owner removes a booked sitter's access early (2026-12-24). Both stop access immediately. There's no separate control: a booked sitter always sees the plants they're caring for. Rows for booked sitters link to the booking ("View booking").
+- **More than one reason for access (2026-12-24):** each request, booking and invitation gives access on its own. A person loses access to a collection only when the last one that covers it ends. A later request or booking gives access again.
 - **Disclosure:** the request flow tells the owner, before they send, that the sitter will be able to see their private collections right away. The Private visibility option says "you, people you invite, and sitters you request or book".
 - **Invites are unchanged:** people the owner invites by email keep long-term, view-only access until removed.
 - **What invited people can see (2026-12-22):** in the collection they're invited to, the plants, photos, care details and private notes. They can't see sitter updates, the street address, entry and access notes, or household notes.
@@ -389,6 +390,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
 | Can invited people read private notes and care details? | Yes, in the collection they're invited to. They still can't see sitter updates. (Added 2026-12-22.) | 2.9, 2.11 |
 | Who can accept an email invitation, and for how long? | Only someone signed in with the invited, verified email address. An unaccepted invitation expires after 14 days; sending it again replaces the link. (Added 2026-12-24.) | 2.9 |
+| Can an owner end a booked sitter's access without cancelling? | No. Cancelling the booking ends it immediately. (Added 2026-12-24.) | 2.9 |
 | Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
 | Where does the text on a public plant page come from? | A separate, optional "Public note" field. Private notes are never public. (Added 2026-12-22.) | 2.11 |
 | Which photos show on a public plant page? | Only photos on the plant's timeline. A sitter's photo is there only if the owner adds it from a sitter update. (Changed 2026-12-24.) | 2.11 |
