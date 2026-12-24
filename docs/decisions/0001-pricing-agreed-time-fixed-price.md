@@ -182,6 +182,7 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 - **Disclosure:** the request flow tells the owner, before they send, that the sitter will be able to see their private collections right away. The Private visibility option says "you, people you invite, and sitters you request or book".
 - **Invites are unchanged:** people the owner invites by email keep long-term, view-only access until removed.
 - **What invited people can see (2026-12-22):** in the collection they're invited to, the plants, photos, care details and private notes. They can't see sitter updates, the street address, entry and access notes, or household notes.
+- **How an email invitation works (2026-12-24):** only a person who signs in to an account with the invited email address, verified, can accept it. A forwarded invitation doesn't work for anyone else. An invitation expires after **14 days** if it isn't accepted. The owner can send it again; the new link replaces the old one and starts a new 14 days. Removing the person, or cancelling the invitation, ends their access and any unused invitation immediately. Someone signed in with a different address sees that the invitation is for another email, without the collection name or the full invited address. Accepted access has no expiry (see above).
 - **No auto-grant toggle.** Access follows the request; owners don't switch it on or off per request.
 
 **Alternatives considered:**
@@ -385,6 +386,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | When can a requested sitter see the owner's private collections? | From the moment the request is sent. (Added 2026-12-22.) | 2.9 |
 | Who can see sitter updates? | The owner, and sitters with request or booking access. Invited people can't. (Added 2026-12-22.) | 2.9 |
 | Can invited people read private notes and care details? | Yes, in the collection they're invited to. They still can't see sitter updates. (Added 2026-12-22.) | 2.9, 2.11 |
+| Who can accept an email invitation, and for how long? | Only someone signed in with the invited, verified email address. An unaccepted invitation expires after 14 days; sending it again replaces the link. (Added 2026-12-24.) | 2.9 |
 | Is the first collection mandatory in onboarding? | No. Step 3 has "Skip for now". (Added 2026-12-22.) | 2.11 |
 | Where does the text on a public plant page come from? | A separate, optional "Public note" field. Private notes are never public. (Added 2026-12-22.) | 2.11 |
 | Which photos show on a public plant page? | Only photos the owner added. Sitter photos are never public. (Added 2026-12-22.) | 2.11 |
