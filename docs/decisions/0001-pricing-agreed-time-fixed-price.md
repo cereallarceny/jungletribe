@@ -79,6 +79,7 @@ booking_total = Σ visit_price over all visits
 ### 2.3 Building a request (owner)
 
 1. **Dates.** The owner picks any set of dates, at any cadence. The owner can also mark the time windows that suit them (morning, afternoon, evening). Windows are suggestions, not commitments: the owner and sitter agree on the exact arrival time in messages, and the app doesn't store it.
+   - **Where (2026-12-24):** an owner has one saved home. When searching for care, they can choose "Home" or "Use another address" for that request only. With another address, the entry, parking and household notes start empty, so a sitter never gets the wrong door code. The address and notes unlock only at confirmation, as always. Everywhere this document says "the owner's home" for time zones, days and weeks, it means the address on the request or booking. Saving more than one address isn't in the first release.
 2. **Plants per visit.** For each visit the owner chooses which plants need care. Tools:
    - Filters: genus/species, collection, location in the home.
    - Select all, and **Copy to all visits**.
@@ -86,7 +87,7 @@ booking_total = Σ visit_price over all visits
 3. **Time per visit.** The owner picks a time for each visit from the 15-minute increments, or types a custom number of minutes that rounds to the nearest 15 (2.2), with "apply to all". The app doesn't compute or suggest a time. If the owner's pick is off, the sitter corrects it with a counter (2.4).
 4. **Live price preview.** Each sitter's card shows the price at that sitter's rate for the chosen times.
 5. **Send to up to 5 sitters.** The limit of 5 request slots stays. Requests now **expire after 14 days** (previously 72 hours), or at the start of the first visit date if that's sooner.
-6. **Rebooking** the same sitter pre-fills the previous booking's plants and times. The owner can see how long past visits actually took on those visit reports (2.7).
+6. **Rebooking** the same sitter pre-fills the previous booking's address, plants and times. The owner can see how long past visits actually took on those visit reports (2.7).
 
 ### 2.4 Responding and confirming (two-step)
 
@@ -393,6 +394,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | How is the sitter's share of a late cancellation paid? | Minus the 20% fee, 48 hours after the cancellation. (Added 2026-12-22.) | 2.6 |
 | How is the sitter's 80% rounded? | To the nearest cent for each visit. The fee is the remainder. (Added 2026-12-22.) | 2.6 |
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
+| Can an owner use an address other than their home? | Yes, typed for that request only. One home is saved. (Added 2026-12-24.) | 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
