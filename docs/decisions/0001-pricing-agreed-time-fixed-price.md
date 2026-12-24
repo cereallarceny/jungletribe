@@ -100,7 +100,7 @@ booking_total = Σ visit_price over all visits
 3. When the owner confirms:
    - The price is locked (rate snapshot + agreed minutes per visit).
    - The owner is charged the full booking total.
-   - The other open requests are released, and those sitters are notified.
+   - The other open requests for the same care are released, and those sitters are notified. Requests for other care stay open (see step 6).
    - The sitter's capacity is reserved for those dates.
 4. **Capacity is reserved at confirmation**, not when the sitter accepts. If the sitter's capacity filled in the meantime, confirmation fails with a clear message and the owner can choose another sitter. Search and the request flow hide or flag sitters who can't fit the request on one or more dates.
 
@@ -110,6 +110,11 @@ booking_total = Σ visit_price over all visits
    - The owner is told immediately and can use another card until the request expires. An extra check that the bank asks for happens on the same screen.
    - The sitter isn't told about the declined card and still sees that the owner hasn't confirmed.
    - If another owner books the sitter first, confirmation fails as in step 4. The owner isn't charged and can choose another sitter.
+
+6. **Requests for the same care (2026-12-24).** Requests belong together when the owner sends the same care request to more than one sitter; "Request another sitter" adds a sitter to that group. Confirming one sitter releases only that group.
+   - The limit of 5 open requests is a total for all groups together.
+   - A slot is free again immediately when a request is declined, withdrawn, expired, released or confirmed.
+   - If the owner starts a new request for the same address on a day that's already requested or booked, the app warns them. They can continue anyway.
 
 ### 2.5 Meeting before the booking, and changes to a response
 
@@ -446,6 +451,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Should the app suggest a visit time? | No. Owners pick from 15-minute increments (15m, 30m, 45m, 1h, …), and sitters correct with counters. | 2.2, 2.3 |
 | Can an owner use an address other than their home? | Yes, typed for that request only. One home is saved. (Added 2026-12-24.) | 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
+| Which requests close when the owner confirms a sitter? | Only the ones sent for the same care. Requests for other dates or another address stay open. (Added 2026-12-24.) | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
 | What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter answers. (Added 2026-12-24.) | 2.6 |
 | Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
