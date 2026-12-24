@@ -132,6 +132,13 @@ booking_total = Σ visit_price over all visits
 
 - **When a booking ends:** when its last visit that wasn't cancelled is finished. If that visit isn't finished, the booking ends at the end of that visit's day. A cancelled booking ends at the moment it's cancelled. Days and weeks use the time zone of the owner's home.
 - **Unfinished visits never block a payout.** The payout runs on time without them. If a visit is finished after its payout was due, it goes into the booking's next payout, or is paid 48 hours after it was finished if no payout is left.
+- **Missed visits (2026-12-24):** a visit is missed when its day ends and no start was recorded.
+  - At 6 pm on the visit's day, the sitter gets a reminder if the visit hasn't started. The next morning, the owner and the sitter are told that no visit was recorded, and that a sitter who was offline may still send it.
+  - **48 hours after the day ends, the owner gets a full refund for that visit** automatically, including the service fee. The sitter isn't paid for it.
+  - If a valid start and finish sync before then, the visit counts and nothing is refunded.
+  - The sitter can answer "I was there" or "I couldn't get in". The refund then waits, and support decides.
+  - After one missed visit, the owner can cancel all remaining visits for a full refund.
+  - A visit that was started but not finished isn't missed; the sitter can still finish it (2.7).
 - **Problem reports:** the 48-hour window gives owners time to report a problem. Only the reported visits are held until support resolves them; the rest of the payout goes out on time.
 - **Late cancellations:** when the cancellation policy lets the sitter keep part of the price, the 20% service fee applies to that amount and the rest is paid 48 hours after the cancellation. Any finished visits not yet paid go out in the same payout.
 - **Bank timing:** these times are when Jungle Tribe starts the payout. The bank can take a few more days.
@@ -339,7 +346,7 @@ Visit {
   agreedMinutes: int                       // multiple of 15; custom input rounded to nearest 15
   priceCents: int                          // locked
   startedAt?, finishedAt?                  // second precision; informational for price; required for payout
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
+  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'missed'   // missed: refunded 48h after the day ends
   payoutCents: int                         // round(priceCents × 0.80) to the nearest cent, per visit; fee = priceCents − payoutCents; unless support adjusts
   payoutStatus: 'not_payable' | 'pending' | 'held' | 'paid' | 'adjusted'
   payoutId?
@@ -440,6 +447,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Can an owner use an address other than their home? | Yes, typed for that request only. One home is saved. (Added 2026-12-24.) | 2.3 |
 | Per-visit or uniform counters? | Per visit, with "apply to all". Times only; dates and plants change through the owner. | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
+| What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter answers. (Added 2026-12-24.) | 2.6 |
 | Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
