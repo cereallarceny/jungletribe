@@ -237,6 +237,11 @@ Until development starts, agreed rules outside pricing are recorded here.
   - **To confirm before launch:** a lawyer or accountant checks how long money records must be kept, and that blocking deletion fits state privacy laws.
 - **Reviews (2026-12-22):** a review has star ratings in three areas, tags, a public text and an optional private note. Reviews have no photos.
 - **Background check and ranking (2026-12-22):** a sitter who passes the optional, sitter-paid background check gets the "Background checked" badge, appears in the owner's background-check filter, and is ranked higher in the default (Recommended) search order. Jungle Tribe promotes these sitters on purpose: it makes no money from the check, but checked sitters are good for trust in the brand and lower the legal risk. The boost is disclosed to owners where they sort and filter, and to sitters where the check is offered. Copy never says that a check proves plant skill. The size of the boost is set with the other ranking rules (issue #16). Whether Elite status also changes ranking is still open (issue #39).
+- **Elite status (2026-12-24):** a sitter is Elite while all four requirements are met: a passed background check, an average rating of 4.7 or higher, an average answer time under 24 hours, and at least 3 completed bookings in the last 3 months.
+  - **Checking:** every day. A sitter gets the badge the day they meet all four. If they miss one, they have **30 days** to get back before the badge comes off. The app tells them what to fix; owners don't see this. The badge comes off immediately if the background check fails or the sitter is suspended.
+  - **Rating:** needs at least **3 published reviews**, and all published reviews count. The exact number is compared, so 4.69 doesn't qualify and is never shown as 4.7.
+  - **Answer time:** from the request to the sitter's first message or decision, averaged over requests in the last 3 months. An ignored request counts for its full open time. A request that closes unanswered within 24 hours doesn't count.
+  - **Bookings:** a booking counts on the day of its last visit. Cancelled bookings don't count.
 - **Empty plant details (2026-11-06):** all care details are optional. A detail the owner leaves blank isn't shown on the plant page or on any other view.
 
 ## 3. Consequences
@@ -432,4 +437,5 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Can a deleted account be restored? | Yes, for 30 days, by signing in again. Then the data is deleted. (Added 2026-12-22.) | 2.11 |
 | What blocks deleting an account, and what stays? | Unfinished bookings, unsent payouts and open problem reports block it. Reviews the person wrote, messages and visit reports stay under "Former member". (Added 2026-12-24.) | 2.11 |
 | Can a review contain photos? | No. (Added 2026-12-22.) | 2.11 |
+| How does a sitter get and lose Elite? | Checked daily. The badge comes off if a requirement is missed for 30 days, or immediately for a failed background check or suspension. (Added 2026-12-24.) | 2.11 |
 | Does a background check change search ranking? | Yes. Checked sitters rank higher in the default order, and this is disclosed. (Added 2026-12-22.) | 2.11 |
