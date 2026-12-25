@@ -141,7 +141,9 @@ booking_total = Σ visit_price over all visits
   - At 6 pm on the visit's day, the sitter gets a reminder if the visit hasn't started. The next morning, the owner and the sitter are told that no visit was recorded, and that a sitter who was offline may still send it.
   - **48 hours after the day ends, the owner gets a full refund for that visit** automatically, including the service fee. The sitter isn't paid for it.
   - If a start and finish sync before then, the visit counts and nothing is refunded.
-  - The sitter can answer "I was there" or "I couldn't get in". The refund then waits, and support decides.
+  - **The sitter can add the visit** until the refund is sent, by entering the start and finish times. The visit then counts, and the report says "Added later by" and the sitter's name. Photos are optional, but the app asks for them. The owner is told immediately and has 48 hours to report a problem; the visit isn't paid before that time ends.
+  - Once the refund is sent, it's final. A record that arrives later stays in the visit history but isn't paid.
+  - If the sitter answers "I couldn't get in", the refund waits and support decides who was responsible.
   - After one missed visit, the owner can cancel all remaining visits for a full refund.
   - A visit that was started but not finished isn't missed; the sitter can still finish it (2.7).
 - **Problem reports:** the 48-hour window gives owners time to report a problem. Only the reported visits are held until support resolves them; the rest of the payout goes out on time.
@@ -349,6 +351,7 @@ Booking {
 Visit {
   bookingId, date, plantIds[]
   originalDate                             // set at confirmation; cancellation deadlines use this
+  addedLaterAt?                            // sitter added an unrecorded visit; payable 48h after this at the earliest
   suggestedWindows: ('morning' | 'afternoon' | 'evening')[]   // from the request; informational only. No exact start time is stored
   agreedMinutes: int                       // multiple of 15; custom input rounded to nearest 15
   priceCents: int                          // locked
@@ -388,7 +391,7 @@ CollectionAccessGrant {
 **Invariants:**
 
 - `Visit.priceCents` never changes after `Booking.confirmedAt`. Any refund support decides on is a separate refund record against the visit, not an edit to its price.
-- A visit becomes `completed` only through Finish, and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The app enforces the rule; the server trusts the app's times (2.7).
+- A visit becomes `completed` only through Finish, or when the sitter adds a visit that wasn't recorded (2.6), and only when `finishedAt − startedAt ≥ agreedMinutes`. Support can override this. The app enforces the rule; the server trusts the app's times (2.7).
 - A sitter has at most one visit `in_progress` at any time, across all bookings. The app enforces this.
 - `startedAt` falls on the visit's `date` in the time zone of the owner's home. The app enforces this, after correcting a wrong clock.
 - `agreedMinutes` and `proposedMinutes` are always multiples of 15; rounding happens before they're saved.
@@ -456,7 +459,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Which requests close when the owner confirms a sitter? | Only the ones sent for the same care. Requests for other dates or another address stay open. (Added 2026-12-24.) | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
 | What if an offline visit record looks wrong? | It counts. The app corrects a wrong clock, and the server trusts the record without a review. (Added 2026-12-24.) | 2.7 |
-| What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter answers. (Added 2026-12-24.) | 2.6 |
+| What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter adds it. After that, the refund is final. (Added 2026-12-24.) | 2.6 |
 | Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
 | Does capacity include travel? | No, it counts agreed minutes only. Travel is priced into the base fee. | 2.1 |
