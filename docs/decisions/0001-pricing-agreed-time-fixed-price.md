@@ -192,6 +192,14 @@ This follows Rover: one payout 48 hours after a booking with fixed dates, and we
 
 **Planned for later:** owners and sitters can change a booking more freely, also after it has started: add visits, extend it, or change the agreed time of visits that haven't started, with the extra charge or refund handled in the same booking. This is a known inconvenience of the first release, not a permanent limit. It needs its own decision on charges, refunds and payouts. To keep it possible, the first release stores each visit's price separately, keeps a history of agreed changes, and doesn't assume that a booking has only one charge.
 
+**Extra visit from a flag (2026-12-24):** a sitter who flags a plant problem can propose an extra visit.
+
+- The sitter chooses a day and an agreed time in 15-minute steps. The app calculates the price from the rates of the current booking (2.2); the sitter can't type a price.
+- The owner approves with one tap. The card is charged and the visit is booked immediately. It doesn't use a request slot. If the payment fails or the sitter has no time left that day, there's no extra visit (2.4).
+- The extra visit is a small booking of its own, linked to the original one, with its own payment, payout and cancellation. The app shows it next to the original booking.
+- A proposal ends after 3 days, or when the proposed day starts, if that's sooner. If the owner declines, nothing changes and the flag stays on the visit report.
+- Extra work during a visit that's already booked has no extra charge. Prices for extra services are a later decision (2.10).
+
 ### 2.9 Collection access for requested and booked sitters
 
 **When an owner sends a booking request to a sitter, that sitter immediately gets view-only access to all of the owner's private collections. Access lasts while the request is open and, if the sitter is confirmed, until the booking ends.**
@@ -234,7 +242,7 @@ The plant picks tell the sitter *which* plants need care, but not their size, co
 ### 2.10 Out of scope
 
 - **Add-ons** (repotting, pest treatment, pruning sessions) will be decided later and added here. Until then, extra work is handled through the agreed time.
-- **Emergencies** found during a visit use the existing flow: the sitter flags an issue and proposes a fix, and the owner approves it. Approved fixes are billed by that flow, not by changing the visit price.
+- **Plant problems** found during a visit: the sitter flags the problem and can propose an extra visit (2.8). A visit's price never changes because of a flag.
 - **Refund amounts** for cancellations and no-shows stay under the existing policy (2.6).
 
 ### 2.11 Other agreed product rules
@@ -343,6 +351,7 @@ Booking {
   rateSnapshot: SitterRate                 // locked at confirmation
   totalCents: int
   chargeIds[]                              // one in the first release; more when bookings can be extended (2.8)
+  originalBookingId?, flagId?              // set for an extra visit proposed from a flag (2.8)
   payoutSchedule: 'single' | 'weekly'      // set at confirmation; weekly if longer than 14 days
   endedAt?                                 // last visit finished, end of its day, or cancelledAt
   cancelledAt?
@@ -459,6 +468,7 @@ Kept as a record of what was decided and why. Each answer is reflected in the se
 | Which requests close when the owner confirms a sitter? | Only the ones sent for the same care. Requests for other dates or another address stay open. (Added 2026-12-24.) | 2.4 |
 | What happens if the card is declined at confirmation? | There's no booking until a payment succeeds. Nothing is held, and the owner can use another card until the request expires. (Added 2026-12-24.) | 2.4 |
 | What if an offline visit record looks wrong? | It counts. The app corrects a wrong clock, and the server trusts the record without a review. (Added 2026-12-24.) | 2.7 |
+| How is extra care for a plant problem paid? | As an extra visit at the sitter's rates, which the owner approves with one tap. It's a small booking of its own. (Added 2026-12-24.) | 2.8 |
 | What happens when a sitter misses a visit? | The owner gets an automatic full refund for it 48 hours after the day ends, unless the visit syncs or the sitter adds it. After that, the refund is final. (Added 2026-12-24.) | 2.6 |
 | Can a confirmed booking change? | In the first release, a visit that hasn't started can move to another day if both agree, at the same time and price. Adding visits, extending and changing times inside a booking come later. (Added 2026-12-24.) | 2.8 |
 | Does the app manage meet & greets? | No. Owners and sitters arrange them in messages, with no rules and no record. There's no re-estimate; the owner edits and resends the request if times must change. (Changed 2026-12-22.) | 2.5 |
